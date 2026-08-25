@@ -2,198 +2,283 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Home, ArrowLeft } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 const NotFound = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
 
   return (
     <div style={{
       minHeight: '100vh',
       width: '100%',
       display: 'flex',
+      flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'var(--bg-primary)',
-      color: 'var(--text-primary)',
+      background: '#f8fafc',
+      color: '#0f172a',
       position: 'relative',
-      overflow: 'hidden',
-      padding: '2rem'
+      padding: '2rem',
+      fontFamily: "'Inter', sans-serif"
     }}>
       <div style={{
-        position: 'absolute',
-        top: '20%',
-        left: '10%',
-        width: '400px',
-        height: '400px',
-        background: 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)',
-        borderRadius: '50%',
-        zIndex: 1,
-        pointerEvents: 'none'
-      }} />
-      <div style={{
-        position: 'absolute',
-        bottom: '10%',
-        right: '5%',
-        width: '500px',
-        height: '500px',
-        background: 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)',
-        borderRadius: '50%',
-        zIndex: 1,
-        pointerEvents: 'none'
-      }} />
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        textAlign: 'center',
+        maxWidth: '650px',
+        width: '100%',
+        zIndex: 10
+      }}>
+        
+        {/* Animated Robot Stage */}
+        <div style={{
+          position: 'relative',
+          width: '280px',
+          height: '240px',
+          marginBottom: '1.5rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}>
+          {/* Floating Question Marks */}
+          <motion.span
+            animate={{ 
+              y: [0, -10, 0],
+              opacity: [0.3, 1, 0.3],
+              scale: [0.9, 1.15, 0.9]
+            }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+            style={{
+              position: 'absolute',
+              top: '5px',
+              left: '55px',
+              fontSize: '1.5rem',
+              fontWeight: 800,
+              color: '#f43f5e',
+              fontFamily: "'Chakra Petch', sans-serif",
+              pointerEvents: 'none'
+            }}
+          >
+            ?
+          </motion.span>
 
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="glass-panel"
-        style={{
-          width: '100%',
-          maxWidth: '600px',
-          padding: '4rem 2rem',
-          borderRadius: '40px',
-          textAlign: 'center',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.2)',
-          zIndex: 10
-        }}
-      >
-        <motion.div
-           animate={{ 
-             y: [0, 8, 0],
-             rotate: [0, -1, 1, 0]
-           }}
-           transition={{ 
-             duration: 6, 
-             repeat: Infinity, 
-             ease: "easeInOut" 
-           }}
-           style={{ marginBottom: '2rem', display: 'inline-block' }}
-        >
-          <div style={{
-            padding: '1.5rem',
-            background: 'rgba(255, 255, 255, 0.05)',
-            borderRadius: '24px',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            color: 'rgba(255, 255, 255, 0.3)',
-            position: 'relative'
-          }}>
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 8V4H8" />
-              <rect width="16" height="12" x="4" y="8" rx="2" />
-              <path d="M9 13h.01" />
-              <path d="M15 13h.01" />
-              <path d="M9 17c1 0 2-1 3-1s2 1 3 1" />
-            </svg>
-            
-            <div style={{
+          <motion.span
+            animate={{ 
+              y: [0, -12, 0],
+              opacity: [0.4, 1, 0.4],
+              scale: [0.9, 1.2, 0.9]
+            }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
+            style={{
               position: 'absolute',
               top: '-10px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '4px',
-              height: '4px',
-              background: '#ff4b4b',
-              borderRadius: '50%',
-              boxShadow: '0 0 10px #ff4b4b'
-            }} />
-          </div>
-        </motion.div>
+              left: '130px',
+              fontSize: '1.9rem',
+              fontWeight: 800,
+              color: '#fb923c',
+              fontFamily: "'Chakra Petch', sans-serif",
+              pointerEvents: 'none'
+            }}
+          >
+            ?
+          </motion.span>
 
+          <motion.span
+            animate={{ 
+              y: [0, -8, 0],
+              opacity: [0.3, 1, 0.3],
+              scale: [0.9, 1.1, 0.9]
+            }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+            style={{
+              position: 'absolute',
+              top: '10px',
+              right: '50px',
+              fontSize: '1.6rem',
+              fontWeight: 800,
+              color: '#f59e0b',
+              fontFamily: "'Chakra Petch', sans-serif",
+              pointerEvents: 'none'
+            }}
+          >
+            ?
+          </motion.span>
+
+          {/* Floating Robot */}
+          <motion.div
+            animate={{
+              y: [0, -10, 0],
+              rotate: [0, -1, 1, 0]
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          >
+            <svg width="220" height="200" viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="robotBodyGradLight" x1="50" y1="20" x2="170" y2="150" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#ffffff"/>
+                  <stop offset="0.7" stopColor="#f1f5f9"/>
+                  <stop offset="1" stopColor="#e2e8f0"/>
+                </linearGradient>
+
+                <linearGradient id="visorGradLight" x1="60" y1="40" x2="160" y2="80" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#0f172a"/>
+                  <stop offset="1" stopColor="#1e293b"/>
+                </linearGradient>
+
+                <pattern id="hazardPatternLight" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="12" height="24" fill="#f59e0b"/>
+                  <rect x="12" width="12" height="24" fill="#1e293b"/>
+                </pattern>
+
+                <filter id="glowCyanLight" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+
+              {/* Robot Ears / Antenna */}
+              <rect x="52" y="44" width="12" height="22" rx="6" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1"/>
+              <rect x="156" y="44" width="12" height="22" rx="6" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1"/>
+              <circle cx="58" cy="38" r="4" fill="#64748b"/>
+              <circle cx="162" cy="38" r="4" fill="#64748b"/>
+
+              {/* Robot Head */}
+              <rect x="62" y="24" width="96" height="68" rx="28" fill="url(#robotBodyGradLight)" stroke="#cbd5e1" strokeWidth="2"/>
+
+              {/* Dark Screen Visor */}
+              <rect x="74" y="36" width="72" height="44" rx="16" fill="url(#visorGradLight)" stroke="#334155" strokeWidth="1.5"/>
+
+              {/* Glowing Cyan LED Eyes */}
+              <g>
+                <path d="M88 56 C88 51, 98 51, 98 56" stroke="#00f2fe" strokeWidth="3.5" strokeLinecap="round" fill="none" filter="url(#glowCyanLight)"/>
+                <path d="M122 56 C122 51, 132 51, 132 56" stroke="#00f2fe" strokeWidth="3.5" strokeLinecap="round" fill="none" filter="url(#glowCyanLight)"/>
+              </g>
+
+              {/* Robot Torso */}
+              <path d="M82 92 L138 92 C146 92, 150 102, 146 112 L140 130 C138 136, 132 140, 126 140 L94 140 C88 140, 82 136, 80 130 L74 112 C70 102, 74 92, 82 92 Z" fill="url(#robotBodyGradLight)" stroke="#cbd5e1" strokeWidth="1.5"/>
+              
+              {/* Robot Hands */}
+              <circle cx="68" cy="116" r="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5"/>
+              <circle cx="152" cy="116" r="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5"/>
+
+              {/* 404 Caution Barrier Sign */}
+              <rect x="36" y="112" width="148" height="74" rx="10" fill="url(#hazardPatternLight)" stroke="#d97706" strokeWidth="2"/>
+              <rect x="46" y="122" width="128" height="54" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1"/>
+              <text x="110" y="160" fontFamily="'Chakra Petch', sans-serif" fontSize="34" fontWeight="800" fill="#ffffff" textAnchor="middle" letterSpacing="3">404</text>
+            </svg>
+          </motion.div>
+        </div>
+
+        {/* Text Section (English Only) */}
         <h1 style={{
-          fontSize: 'clamp(5rem, 12vw, 8rem)',
-          fontWeight: 900,
-          margin: '0',
-          lineHeight: '1',
           fontFamily: "'Chakra Petch', sans-serif",
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
+          fontSize: 'clamp(2rem, 5vw, 2.6rem)',
+          fontWeight: 800,
+          letterSpacing: '2px',
+          textTransform: 'uppercase',
+          marginBottom: '0.5rem',
+          color: '#0f172a'
         }}>
-          404
+          SOMETHING WENT WRONG
         </h1>
 
         <h2 style={{
-          fontSize: '1.2rem',
-          color: '#fff',
-          fontFamily: "'Chakra Petch', sans-serif",
-          margin: '1.5rem 0 1rem',
-          letterSpacing: '1px'
+          fontFamily: "'Share Tech Mono', monospace",
+          fontSize: '1.05rem',
+          fontWeight: 600,
+          color: '#64748b',
+          letterSpacing: '3px',
+          textTransform: 'uppercase',
+          marginBottom: '1rem'
         }}>
-          {t('common.page_not_found', 'PAGE NOT FOUND')}
+          PAGE NOT FOUND
         </h2>
 
         <p style={{
-          color: 'rgba(255, 255, 255, 0.5)',
           fontSize: '0.95rem',
-          lineHeight: '1.8',
-          marginBottom: '3rem',
-          maxWidth: '450px',
-          marginInline: 'auto'
+          lineHeight: '1.6',
+          color: '#64748b',
+          maxWidth: '480px',
+          marginBottom: '2.5rem'
         }}>
-          {t('common.page_not_found_desc', 'The page you requested might have been moved, removed, or is temporarily unavailable.')}
+          The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
         </p>
 
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-          <button 
-            onClick={() => navigate(-1)}
-            style={{
-              padding: '1rem 1.8rem',
-              borderRadius: '16px',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              background: 'rgba(255, 255, 255, 0.05)',
-              color: '#fff',
-              fontSize: '0.9rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.8rem',
-              transition: 'all 0.3s'
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-              e.currentTarget.style.transform = 'translateY(-2px)';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-              e.currentTarget.style.transform = 'translateY(0)';
-            }}
-          >
-            <ArrowLeft size={18} /> {t('common.back', 'BACK')}
-          </button>
-
+        {/* Action Buttons */}
+        <div style={{
+          display: 'flex',
+          gap: '1.2rem',
+          justifyContent: 'center',
+          flexWrap: 'wrap'
+        }}>
           <button 
             onClick={() => navigate('/')}
             style={{
-              padding: '1rem 1.8rem',
-              borderRadius: '16px',
-              border: 'none',
-              background: 'var(--accent-main, #0068ff)',
-              color: '#fff',
-              fontSize: '0.9rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
+              background: '#0284c7',
+              color: '#ffffff',
+              padding: '0.85rem 2.2rem',
+              borderRadius: '50px',
+              fontSize: '0.95rem',
+              fontWeight: 700,
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.8rem',
-              transition: 'all 0.3s',
-              boxShadow: '0 10px 20px -5px rgba(0, 104, 255, 0.3)'
+              gap: '0.6rem',
+              border: 'none',
+              cursor: 'pointer',
+              boxShadow: '0 8px 20px -4px rgba(2, 132, 199, 0.4)',
+              transition: 'all 0.3s ease'
             }}
             onMouseOver={(e) => {
+              e.currentTarget.style.background = '#0369a1';
               e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 15px 30px -5px rgba(0, 104, 255, 0.4)';
             }}
             onMouseOut={(e) => {
+              e.currentTarget.style.background = '#0284c7';
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 10px 20px -5px rgba(0, 104, 255, 0.3)';
             }}
           >
-            <Home size={18} /> {t('nav.home', 'HOME')}
+            <Home size={18} />
+            <span>BACK TO HOME</span>
+          </button>
+
+          <button 
+            onClick={() => navigate(-1)}
+            style={{
+              background: '#ffffff',
+              color: '#0f172a',
+              padding: '0.85rem 2rem',
+              borderRadius: '50px',
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.6rem',
+              border: '1px solid #cbd5e1',
+              cursor: 'pointer',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+              transition: 'all 0.3s ease'
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.background = '#f1f5f9';
+              e.currentTarget.style.borderColor = '#94a3b8';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.background = '#ffffff';
+              e.currentTarget.style.borderColor = '#cbd5e1';
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            <ArrowLeft size={18} />
+            <span>GO BACK</span>
           </button>
         </div>
-      </motion.div>
+
+      </div>
     </div>
   );
 };

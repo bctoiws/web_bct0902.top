@@ -5,6 +5,7 @@ import { doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { motion } from 'framer-motion';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import NotFound from './NotFound';
 
 const ShortLinkRedirect = () => {
   const { t } = useTranslation();
@@ -64,7 +65,11 @@ const ShortLinkRedirect = () => {
     );
   }
 
-  if (status === 'not_found' || status === 'error' || status === 'expired') {
+  if (status === 'not_found') {
+    return <NotFound />;
+  }
+
+  if (status === 'error' || status === 'expired') {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-primary)', color: 'var(--text-primary)', padding: '2rem', textAlign: 'center' }}>
         <AlertCircle size={64} color="#ef4444" style={{ marginBottom: '1.5rem' }} />
