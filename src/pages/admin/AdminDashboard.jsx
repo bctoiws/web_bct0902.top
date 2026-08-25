@@ -22,7 +22,8 @@ import {
   Package,
   Menu,
   Lock,
-  Film
+  Film,
+  Eye
 } from 'lucide-react';
 
 import { db } from '../../firebase';
