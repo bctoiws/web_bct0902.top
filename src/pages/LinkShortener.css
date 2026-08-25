@@ -569,7 +569,7 @@
     align-items: flex-end;
     margin-top: 0.5rem;
     padding-top: 0.8rem;
-    border-top: 1px dashed rgba(255, 255, 255, 0.05);
+    border-top: 1px dashed var(--bg-glass-border);
 }
 
 .link-meta {
@@ -604,9 +604,10 @@
 
 .owner {
     color: var(--accent-gold);
-    background: rgba(255, 215, 0, 0.1);
-    padding: 0 0.3rem;
-    border-radius: 3px;
+    background: rgba(255, 215, 0, 0.15);
+    padding: 0 0.4rem;
+    border-radius: 4px;
+    font-weight: 600;
 }
 
 .link-actions {
@@ -616,36 +617,60 @@
 }
 
 .action-icon {
-    min-width: 38px;
-    min-height: 38px;
+    min-width: 36px;
+    min-height: 36px;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff; 
-    transition: all 0.2s;
+    background: var(--bg-glass);
+    color: var(--text-primary);
+    border: 1px solid var(--bg-glass-border);
+    transition: all 0.2s ease;
     cursor: pointer;
-    border: none;
     outline: none;
 }
 
 .action-icon svg {
     width: 16px;
     height: 16px;
-    stroke: #ffffff; 
+    stroke: currentColor;
 }
 
 .action-icon:hover {
-    background: var(--accent-gold);
-    color: #000;
+    background: var(--accent-main);
+    color: #ffffff;
+    border-color: var(--accent-main);
     transform: translateY(-2px);
-    box-shadow: 0 0 10px var(--accent-gold);
+    box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.action-icon.edit:hover {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
 .action-icon.delete:hover {
-    background: #ff4444;
-    color: #fff;
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.action-icon.qr:hover {
+    background: var(--success);
+    color: #ffffff;
+    border-color: var(--success);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.action-icon.copy:hover {
+    background: var(--accent-gold);
+    color: #000000;
+    border-color: var(--accent-gold);
+    box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 .result-box {
