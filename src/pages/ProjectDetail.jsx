@@ -239,7 +239,7 @@ const ProjectDetail = () => {
                     }}
                   >
                     <ExternalLink size={18} />
-                    <span>{t('project.live_demo', 'OPEN LIVE DEMO')}</span>
+                    <span>{project.actionButtonLabel || t('project.live_demo', 'OPEN LIVE DEMO')}</span>
                   </a>
                 )}
 
@@ -262,7 +262,7 @@ const ProjectDetail = () => {
                     }}
                   >
                     <Download size={18} />
-                    <span>{project.actionButtonLabel || t('project.download_action', 'DOWNLOAD APPLICATION')}</span>
+                    <span>{(!project.demoUrl ? project.actionButtonLabel : null) || t('project.download_action', 'DOWNLOAD APPLICATION')}</span>
                   </a>
                 )}
 
