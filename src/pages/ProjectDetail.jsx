@@ -25,7 +25,7 @@ import LoadingScreen from '../components/LoadingScreen';
 const ProjectDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeImageIdx, setActiveImageIdx] = useState(null);
@@ -105,7 +105,7 @@ const ProjectDetail = () => {
             </div>
 
             <h1 style={{ fontSize: '3rem', fontFamily: 'Chakra Petch', marginBottom: '1rem' }} className="text-gradient">
-              {project.title}
+              {i18n.language === 'en' && project.titleEn ? project.titleEn : project.title}
             </h1>
 
             {/* Meta Tags Bar */}
@@ -162,7 +162,7 @@ const ProjectDetail = () => {
               color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '1.1rem'
             }}>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {project.content || project.fullDescription || project.longDescription || project.description || ''}
+                {(i18n.language === 'en' && project.contentEn) ? project.contentEn : (project.content || project.fullDescription || project.longDescription || project.description || '')}
               </ReactMarkdown>
             </div>
           </motion.main>

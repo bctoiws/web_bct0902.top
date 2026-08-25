@@ -59,12 +59,16 @@ const ProjectCMS = () => {
   const navigate = useNavigate();
   const textareaRef = useRef(null);
 
-  // Core fields
+  // Core fields (Bilingual)
+  const [langTab, setLangTab] = useState('vi'); // 'vi' | 'en'
   const [title, setTitle] = useState('');
+  const [titleEn, setTitleEn] = useState('');
   const [slug, setSlug] = useState('');
   const [category, setCategory] = useState('Camera Tool / Hardware Utility');
   const [description, setDescription] = useState('');
+  const [descriptionEn, setDescriptionEn] = useState('');
   const [content, setContent] = useState('');
+  const [contentEn, setContentEn] = useState('');
   
   // Visuals & Gallery
   const [thumbnail, setThumbnail] = useState('');
@@ -101,10 +105,13 @@ const ProjectCMS = () => {
       if (docSnap.exists()) {
         const data = docSnap.data();
         setTitle(data.title || '');
+        setTitleEn(data.titleEn || '');
         setSlug(data.id || id);
         setCategory(data.category || 'Camera Tool / Hardware Utility');
         setDescription(data.description || data.shortDescription || '');
+        setDescriptionEn(data.descriptionEn || data.shortDescriptionEn || '');
         setContent(data.content || data.fullDescription || '');
+        setContentEn(data.contentEn || '');
         setThumbnail(data.thumbnail || data.coverImage || data.image || '');
         setGalleryImages(Array.isArray(data.galleryImages) ? data.galleryImages : []);
         setDemoUrl(data.demoUrl || '');
@@ -153,9 +160,13 @@ const ProjectCMS = () => {
 
   const handleTitleChange = (e) => {
     const val = e.target.value;
-    setTitle(val);
-    if (!id || id === 'new') {
-      setSlug(generateSlug(val));
+    if (langTab === 'en') {
+      setTitleEn(val);
+    } else {
+      setTitle(val);
+      if (!id || id === 'new') {
+        setSlug(generateSlug(val));
+      }
     }
   };
 
@@ -189,13 +200,18 @@ const ProjectCMS = () => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
+    const currentText = langTab === 'en' ? contentEn : content;
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
-    const selected = content.substring(start, end) || defaultText;
+    const selected = currentText.substring(start, end) || defaultText;
     const replacement = prefix + selected + suffix;
 
-    const newContent = content.substring(0, start) + replacement + content.substring(end);
-    setContent(newContent);
+    const newContent = currentText.substring(0, start) + replacement + currentText.substring(end);
+    if (langTab === 'en') {
+      setContentEn(newContent);
+    } else {
+      setContent(newContent);
+    }
 
     setTimeout(() => {
       textarea.focus();
@@ -219,11 +235,12 @@ const ProjectCMS = () => {
   };
 
   const handleSave = async (publishState = published) => {
-    if (!title.trim()) {
-      alert('Please enter a project title!');
+    const primaryTitle = title.trim() || titleEn.trim();
+    if (!primaryTitle) {
+      alert('Please enter a project title (Vietnamese or English)!');
       return;
     }
-    const finalSlug = slug.trim() || generateSlug(title);
+    const finalSlug = slug.trim() || generateSlug(primaryTitle);
     if (!finalSlug) {
       alert('Invalid project slug/ID!');
       return;
@@ -236,12 +253,17 @@ const ProjectCMS = () => {
       const tagList = tags.split(',').map(t => t.trim()).filter(Boolean);
 
       const projectData = {
-        title: title.trim(),
+        title: title.trim() || titleEn.trim(),
+        titleEn: titleEn.trim(),
         id: finalSlug,
         slug: finalSlug,
         category: category.trim() || 'Software Tool',
-        description: description.trim(),
+        description: description.trim() || descriptionEn.trim(),
+        descriptionEn: descriptionEn.trim(),
+        shortDescription: description.trim() || descriptionEn.trim(),
+        shortDescriptionEn: descriptionEn.trim(),
         content: content.trim(),
+        contentEn: contentEn.trim(),
         thumbnail: thumbnail.trim(),
         galleryImages: galleryImages,
         demoUrl: demoUrl.trim(),
@@ -303,6 +325,26 @@ const ProjectCMS = () => {
 
         <div className="header-actions">
           {statusMsg && <span className="status-msg">{statusMsg}</span>}
+
+          {/* Bilingual Language Switcher */}
+          <div className="cms-lang-tabs">
+            <button 
+              type="button" 
+              className={`cms-lang-tab ${langTab === 'vi' ? 'active' : ''}`}
+              onClick={() => setLangTab('vi')}
+              title="Edit Vietnamese Content"
+            >
+              🇻🇳 Tiếng Việt
+            </button>
+            <button 
+              type="button" 
+              className={`cms-lang-tab ${langTab === 'en' ? 'active' : ''}`}
+              onClick={() => setLangTab('en')}
+              title="Edit English Content"
+            >
+              🇬🇧 English {contentEn ? '✓' : ''}
+            </button>
+          </div>
           
           <div className="view-mode-toggle">
             <button 
@@ -353,13 +395,13 @@ const ProjectCMS = () => {
           
           {/* SECTION 1: IDENTITY */}
           <div className="sidebar-group">
-            <h3><Package size={16} /> 1. Project Identity</h3>
+            <h3><Package size={16} /> 1. Project Identity ({langTab === 'en' ? '🇬🇧 English' : '🇻🇳 Tiếng Việt'})</h3>
             <div className="form-item">
-              <label>Project Title *</label>
+              <label>Project Title ({langTab === 'en' ? 'English' : 'Tiếng Việt'}) *</label>
               <input 
                 type="text" 
-                placeholder="e.g. PTZ Controller Portable" 
-                value={title} 
+                placeholder={langTab === 'en' ? "e.g. PTZ Controller Portable" : "VD: Ứng Dụng Điều Khiển Camera PTZ"} 
+                value={langTab === 'en' ? titleEn : title} 
                 onChange={handleTitleChange} 
               />
             </div>
@@ -382,12 +424,12 @@ const ProjectCMS = () => {
               />
             </div>
             <div className="form-item">
-              <label>Short Description (Card summary on home & showcase)</label>
+              <label>Short Description ({langTab === 'en' ? 'English' : 'Tiếng Việt'})</label>
               <textarea 
                 rows={3} 
-                placeholder="Brief 1-2 sentence overview of the solution and core features..." 
-                value={description} 
-                onChange={(e) => setDescription(e.target.value)} 
+                placeholder={langTab === 'en' ? "Brief 1-2 sentence English overview of the solution and core features..." : "Tóm tắt ngắn gọn 1-2 câu về giải pháp và tính năng cốt lõi..."} 
+                value={langTab === 'en' ? descriptionEn : description} 
+                onChange={(e) => langTab === 'en' ? setDescriptionEn(e.target.value) : setDescription(e.target.value)} 
               />
             </div>
           </div>
@@ -602,9 +644,11 @@ const ProjectCMS = () => {
               <textarea 
                 ref={textareaRef}
                 className="markdown-textarea"
-                placeholder={`# Project Overview\n\nWrite detailed case study documentation, problem analysis, architecture overview, and embed images...\n\n![Screenshot](/path-to-image.png)\n*Figure 1: Application interface.*`}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
+                placeholder={langTab === 'en' 
+                  ? `# English Project Overview\n\nWrite detailed case study documentation, problem analysis, architecture overview, and embed images in English...\n\n![Screenshot](/path-to-image.png)\n*Figure 1: Application interface.*`
+                  : `# Giới Thiệu Dự Án\n\nViết bài viết chi tiết, phân tích bài toán, kiến trúc hệ thống và chèn hình ảnh minh họa...\n\n![Ảnh minh họa](/path-to-image.png)\n*Hình 1: Giao diện ứng dụng.*`}
+                value={langTab === 'en' ? contentEn : content}
+                onChange={(e) => langTab === 'en' ? setContentEn(e.target.value) : setContent(e.target.value)}
               />
             </div>
           )}
@@ -613,7 +657,7 @@ const ProjectCMS = () => {
           {(viewMode === 'preview' || viewMode === 'split') && (
             <div className="preview-pane">
               <div className="preview-header-bar">
-                <span>👁️ Live Preview</span>
+                <span>👁️ Live Preview ({langTab === 'en' ? '🇬🇧 English' : '🇻🇳 Tiếng Việt'})</span>
                 <span className="live-tag">Live</span>
               </div>
               
@@ -630,8 +674,8 @@ const ProjectCMS = () => {
                     {version && <span className="chip-ver">{version}</span>}
                     {platform && <span className="chip-plat">💻 {platform}</span>}
                   </div>
-                  <h1 className="preview-hero-title">{title || 'Untitled Project'}</h1>
-                  <p className="preview-hero-desc">{description || 'Short project description will appear here...'}</p>
+                  <h1 className="preview-hero-title">{langTab === 'en' ? (titleEn || title || 'Untitled Project') : (title || 'Untitled Project')}</h1>
+                  <p className="preview-hero-desc">{langTab === 'en' ? (descriptionEn || description || 'Short English description will appear here...') : (description || 'Mô tả ngắn dự án sẽ xuất hiện ở đây...')}</p>
                 </div>
 
                 {/* GALLERY PREVIEW CAROUSEL */}
@@ -673,7 +717,7 @@ const ProjectCMS = () => {
                       }
                     }}
                   >
-                    {content || '*No content yet. Start writing in the editor pane on the left...*'}
+                    {(langTab === 'en' ? (contentEn || content) : content) || '*No content yet. Start writing in the editor pane on the left...*'}
                   </ReactMarkdown>
                 </div>
               </div>

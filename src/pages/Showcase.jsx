@@ -12,7 +12,7 @@ import Navbar from '../components/Navbar';
 import MobileBottomNav from '../components/MobileBottomNav';
 
 const Showcase = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [projects, setProjects] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -121,13 +121,13 @@ const Showcase = () => {
                 <div style={{ padding: '0.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                     <h3 style={{ fontSize: '1.4rem', fontFamily: 'Chakra Petch', margin: 0 }}>
-                      {project.title}
+                      {i18n.language === 'en' && project.titleEn ? project.titleEn : project.title}
                     </h3>
                     <span style={{ fontSize: '0.7rem', color: 'var(--accent-main)', opacity: 0.8 }}>{project.version || 'v1.0.0'}</span>
                   </div>
                   
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.6', height: '3em', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                    {project.description || project.shortDescription}
+                    {(i18n.language === 'en' && (project.shortDescriptionEn || project.descriptionEn)) ? (project.shortDescriptionEn || project.descriptionEn) : (project.shortDescription || project.description)}
                   </p>
                 </div>
 

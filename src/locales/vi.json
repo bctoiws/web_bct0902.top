@@ -276,5 +276,13 @@
     "gallery_title": "BỘ SƯU TẬP ẢNH THỰC TẾ",
     "close_hint": "(Bấm vào bất kỳ đâu để đóng)",
     "connecting": "ĐANG KẾT NỐI..."
+  },
+  "blog": {
+    "title": "GÓC NHÌN CÔNG NGHỆ",
+    "subtitle": "Khám phá ranh giới AI, Phát triển Web và Sáng tạo Kỹ thuật số.",
+    "back": "QUAY LẠI DANH SÁCH",
+    "empty": "Chưa có bài viết nào. Hãy quay lại sau!",
+    "read_more": "ĐỌC BÀI VIẾT",
+    "loading": "Đang tải bài viết..."
   }
 }

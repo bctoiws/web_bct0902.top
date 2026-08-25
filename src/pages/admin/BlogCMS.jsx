@@ -59,10 +59,15 @@ const BlogCMS = () => {
   const navigate = useNavigate();
   const textareaRef = useRef(null);
 
+  // Bilingual State
+  const [langTab, setLangTab] = useState('vi'); // 'vi' | 'en'
   const [title, setTitle] = useState('');
+  const [titleEn, setTitleEn] = useState('');
   const [slug, setSlug] = useState('');
   const [content, setContent] = useState('');
+  const [contentEn, setContentEn] = useState('');
   const [excerpt, setExcerpt] = useState('');
+  const [excerptEn, setExcerptEn] = useState('');
   const [category, setCategory] = useState('Tech');
   const [thumbnail, setThumbnail] = useState('');
   const [published, setPublished] = useState(false);
@@ -79,9 +84,12 @@ const BlogCMS = () => {
       if (docSnap.exists()) {
         const data = docSnap.data();
         setTitle(data.title || '');
+        setTitleEn(data.titleEn || '');
         setSlug(data.slug || id);
         setContent(data.content || '');
+        setContentEn(data.contentEn || '');
         setExcerpt(data.excerpt || '');
+        setExcerptEn(data.excerptEn || '');
         setCategory(data.category || 'Tech');
         setThumbnail(data.thumbnail || '');
         setPublished(data.published || false);
@@ -118,8 +126,9 @@ const BlogCMS = () => {
   };
 
   const handleSave = async (isPublishing = false) => {
-    if (!title.trim() || !content.trim()) {
-      alert("Please provide both Title and Content for the article.");
+    const primaryTitle = title.trim() || titleEn.trim();
+    if (!primaryTitle) {
+      alert("Please provide a Title for the article.");
       return;
     }
     
@@ -128,10 +137,13 @@ const BlogCMS = () => {
       const targetId = id === 'new' ? (slug || Date.now().toString()) : id;
       const postData = {
         id: targetId,
-        title,
+        title: title.trim() || titleEn.trim(),
+        titleEn: titleEn.trim(),
         slug: slug || targetId,
-        content,
-        excerpt: excerpt || content.substring(0, 150) + '...',
+        content: content.trim(),
+        contentEn: contentEn.trim(),
+        excerpt: excerpt.trim() || excerptEn.trim() || content.substring(0, 150) + '...',
+        excerptEn: excerptEn.trim(),
         category,
         thumbnail,
         published: isPublishing,
@@ -159,13 +171,18 @@ const BlogCMS = () => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
+    const currentText = langTab === 'en' ? contentEn : content;
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
-    const previousText = textarea.value;
+    const previousText = currentText;
     const selectedText = previousText.substring(start, end) || defaultText;
 
     const newText = previousText.substring(0, start) + before + selectedText + after + previousText.substring(end);
-    setContent(newText);
+    if (langTab === 'en') {
+      setContentEn(newText);
+    } else {
+      setContent(newText);
+    }
 
     setTimeout(() => {
       textarea.focus();
@@ -206,14 +223,34 @@ const BlogCMS = () => {
             <input 
               type="text" 
               className="cms-title-input" 
-              placeholder="Article title here..." 
-              value={title} 
-              onChange={e => setTitle(e.target.value)} 
+              placeholder={langTab === 'en' ? "Article Title in English..." : "Tiêu đề bài viết (Tiếng Việt)..."} 
+              value={langTab === 'en' ? titleEn : title} 
+              onChange={e => langTab === 'en' ? setTitleEn(e.target.value) : setTitle(e.target.value)} 
             />
           </div>
         </div>
 
         <div className="cms-header-right">
+          {/* Language Switcher */}
+          <div className="cms-lang-tabs">
+            <button 
+              type="button" 
+              className={`cms-lang-tab ${langTab === 'vi' ? 'active' : ''}`}
+              onClick={() => setLangTab('vi')}
+              title="Edit Vietnamese Content"
+            >
+              🇻🇳 Tiếng Việt
+            </button>
+            <button 
+              type="button" 
+              className={`cms-lang-tab ${langTab === 'en' ? 'active' : ''}`}
+              onClick={() => setLangTab('en')}
+              title="Edit English Content"
+            >
+              🇬🇧 English {contentEn ? '✓' : ''}
+            </button>
+          </div>
+
           {/* Mode switch */}
           <div className="cms-view-modes">
             <button 
@@ -311,14 +348,14 @@ const BlogCMS = () => {
           {/* Excerpt */}
           <div className="cms-sidebar-section">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label>SEO EXCERPT</label>
-              <span style={{ fontSize: '0.7rem', color: 'var(--cms-text-muted)' }}>{excerpt.length}/160</span>
+              <label>SEO EXCERPT ({langTab === 'en' ? 'ENGLISH' : 'TIẾNG VIỆT'})</label>
+              <span style={{ fontSize: '0.7rem', color: 'var(--cms-text-muted)' }}>{(langTab === 'en' ? excerptEn : excerpt).length}/160</span>
             </div>
             <textarea 
               className="cms-textarea" 
-              value={excerpt} 
-              onChange={e => setExcerpt(e.target.value)} 
-              placeholder="Short description displayed on search results and post cards..." 
+              value={langTab === 'en' ? excerptEn : excerpt} 
+              onChange={e => langTab === 'en' ? setExcerptEn(e.target.value) : setExcerpt(e.target.value)} 
+              placeholder={langTab === 'en' ? "Short English summary displayed on search results and post cards..." : "Tóm tắt ngắn hiển thị trên thẻ bài viết và kết quả tìm kiếm..."} 
             />
           </div>
           
@@ -383,16 +420,16 @@ const BlogCMS = () => {
               <textarea 
                 ref={textareaRef}
                 className="cms-markdown-input" 
-                value={content} 
-                onChange={e => setContent(e.target.value)} 
-                placeholder="# Start writing markdown content here..." 
+                value={langTab === 'en' ? contentEn : content} 
+                onChange={e => langTab === 'en' ? setContentEn(e.target.value) : setContent(e.target.value)} 
+                placeholder={langTab === 'en' ? "# Write English article content here..." : "# Bắt đầu soạn thảo nội dung bài viết bằng Markdown..."} 
               />
             )}
 
             {viewMode !== 'editor' && (
               <div className="cms-preview-pane">
                  <div className="cms-preview-content">
-                   {content ? (
+                   {(langTab === 'en' ? (contentEn || content) : content) ? (
                      <ReactMarkdown
                        remarkPlugins={[remarkGfm]}
                        components={{
@@ -408,11 +445,11 @@ const BlogCMS = () => {
                          }
                        }}
                      >
-                       {content}
+                       {langTab === 'en' ? (contentEn || content) : content}
                      </ReactMarkdown>
                    ) : (
                      <div style={{ color: 'var(--cms-text-muted)', textAlign: 'center', marginTop: '6rem' }}>
-                       <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--cms-text-secondary)', marginBottom: '0.5rem' }}>LIVE PREVIEW</div>
+                       <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--cms-text-secondary)', marginBottom: '0.5rem' }}>LIVE PREVIEW ({langTab === 'en' ? '🇬🇧 English' : '🇻🇳 Tiếng Việt'})</div>
                        <p style={{ fontSize: '0.85rem' }}>Markdown text from the editor pane will be rendered live here.</p>
                      </div>
                    )}

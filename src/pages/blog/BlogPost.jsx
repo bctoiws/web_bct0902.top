@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Calendar, User, Tag, Share2 } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
@@ -10,6 +11,7 @@ import remarkGfm from 'remark-gfm';
 const BlogPost = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { t, i18n } = useTranslation();
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -25,8 +27,12 @@ const BlogPost = () => {
         fetchPost();
     }, [id]);
 
-    if (loading) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>Loading insight...</div>;
-    if (!post) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>Insight not found.</div>;
+    if (loading) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('blog.loading', 'Loading insight...')}</div>;
+    if (!post) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('blog.empty', 'Insight not found.')}</div>;
+
+    const isEn = i18n.language === 'en';
+    const displayTitle = (isEn && post.titleEn) ? post.titleEn : post.title;
+    const displayContent = (isEn && post.contentEn) ? post.contentEn : post.content;
 
     return (
         <div className="blog-post-view" style={{ paddingTop: '100px', minHeight: '100vh', background: 'var(--bg-primary)' }}>
@@ -35,7 +41,7 @@ const BlogPost = () => {
                   onClick={() => navigate('/blog')} 
                   style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--accent-main)', cursor: 'pointer', marginBottom: '2rem', fontFamily: 'var(--font-mono)' }}
                 >
-                    <ChevronLeft size={20} /> BACK TO INSIGHTS
+                    <ChevronLeft size={20} /> {t('blog.back', 'BACK TO INSIGHTS')}
                 </button>
 
                 <motion.div
@@ -48,15 +54,15 @@ const BlogPost = () => {
                             <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Tag size={16} /> {post.category}</span>
                         </div>
                         <h1 style={{ fontSize: '3rem', lineHeight: '1.2', marginBottom: '2rem', fontFamily: 'Chakra Petch' }} className="text-gradient">
-                            {post.title}
+                            {displayTitle}
                         </h1>
                         {post.thumbnail && (
-                            <img src={post.thumbnail} alt={post.title} style={{ width: '100%', borderRadius: '24px', marginBottom: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }} />
+                            <img src={post.thumbnail} alt={displayTitle} style={{ width: '100%', borderRadius: '24px', marginBottom: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }} />
                         )}
                     </header>
 
                     <div className="markdown-content" style={{ fontSize: '1.1rem', lineHeight: '1.8', color: 'var(--text-primary)' }}>
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{displayContent}</ReactMarkdown>
                     </div>
 
                     <footer style={{ marginTop: '5rem', paddingTop: '2rem', borderTop: '1px solid var(--bg-glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

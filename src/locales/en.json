@@ -267,5 +267,13 @@
     "gallery_title": "PRODUCT GALLERY",
     "close_hint": "(Click anywhere to close)",
     "connecting": "CONNECTING..."
+  },
+  "blog": {
+    "title": "AI INSIGHTS",
+    "subtitle": "Exploring the frontiers of AI, Web Development, and Digital Creativity.",
+    "back": "BACK TO INSIGHTS",
+    "empty": "No insights found yet. Check back soon!",
+    "read_more": "READ INSIGHT",
+    "loading": "Loading insight..."
   }
 }

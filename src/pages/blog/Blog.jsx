@@ -7,7 +7,7 @@ import { db } from '../../firebase';
 import { Link } from 'react-router-dom';
 
 const Blog = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,7 +31,7 @@ const Blog = () => {
             className="text-gradient"
             style={{ fontSize: '3.5rem', marginBottom: '1rem', fontFamily: 'Chakra Petch' }}
           >
-            AI INSIGHTS
+            {t('blog.title', 'AI INSIGHTS')}
           </motion.h1>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '600px', margin: '0 auto' }}>
             {t('blog.subtitle', 'Exploring the frontiers of AI, Web Development, and Digital Creativity.')}
@@ -40,11 +40,11 @@ const Blog = () => {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '2.5rem' }}>
           {loading ? (
-            <p>Loading posts...</p>
+            <p>{t('blog.loading', 'Loading posts...')}</p>
           ) : posts.length === 0 ? (
             <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '4rem', opacity: 0.5 }}>
                <Search size={48} style={{ marginBottom: '1rem' }} />
-               <p>No insights found yet. Check back soon!</p>
+               <p>{t('blog.empty', 'No insights found yet. Check back soon!')}</p>
             </div>
           ) : posts.map((post, idx) => (post.published !== false && (
             <motion.article 
@@ -66,10 +66,14 @@ const Blog = () => {
                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Calendar size={14} /> {post.date}</span>
                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Tag size={14} /> {post.category || 'Tech'}</span>
                 </div>
-                <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', lineHeight: '1.3' }}>{post.title}</h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '2rem', flex: 1 }}>{post.excerpt}</p>
+                <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', lineHeight: '1.3' }}>
+                  {i18n.language === 'en' && post.titleEn ? post.titleEn : post.title}
+                </h2>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '2rem', flex: 1 }}>
+                  {(i18n.language === 'en' && post.excerptEn) ? post.excerptEn : post.excerpt}
+                </p>
                 <Link to={`/blog/${post.id}`} className="read-more-btn" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-main)', fontWeight: 600, fontSize: '0.9rem' }}>
-                  READ INSIGHT <ArrowRight size={16} />
+                  {t('blog.read_more', 'READ INSIGHT')} <ArrowRight size={16} />
                 </Link>
               </div>
             </motion.article>
