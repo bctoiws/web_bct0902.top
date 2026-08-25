@@ -82,13 +82,13 @@ const CodeTypewriter = () => {
   let globalCharCount = 0;
 
   return (
-    <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.6rem', minHeight: '260px' }}>
+    <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.6rem', minHeight: '280px', fontFamily: 'var(--font-mono)' }}>
       {codeContent.map((lineData, lineIdx) => {
         const lineStart = globalCharCount;
         globalCharCount += lineData.text.length + 1;
         
         return (
-          <div key={lineIdx} style={{ whiteSpace: 'pre' }}>
+          <div key={lineIdx} style={{ whiteSpace: 'pre', minHeight: '1.6rem', display: 'flex', alignItems: 'center' }}>
             {lineData.tokens.map((token, tokenIdx) => {
               const tokenStartInLine = lineData.text.indexOf(token.text);
               const charsInLineSoFar = visibleChars - lineStart;
@@ -107,7 +107,7 @@ const CodeTypewriter = () => {
               <motion.span
                 animate={{ opacity: [0, 1, 0] }}
                 transition={{ duration: 0.8, repeat: Infinity }}
-                style={{ borderLeft: '2px solid var(--accent-main)', marginLeft: '1px' }}
+                style={{ borderLeft: '2px solid var(--accent-main)', marginLeft: '1px', height: '1.2rem', display: 'inline-block' }}
               />
             )}
           </div>
@@ -204,7 +204,7 @@ const BioTerminal = () => {
         globalCharCount += lineData.text.length + 1;
         
         return (
-          <div key={lineIdx} style={{ whiteSpace: 'pre' }}>
+          <div key={lineIdx} style={{ whiteSpace: 'pre', minHeight: '1.6rem', display: 'flex', alignItems: 'center' }}>
             {lineData.tokens.map((token, tokenIdx) => {
               const tokenStartInLine = lineData.text.indexOf(token.text);
               const charsInLineSoFar = visibleChars - lineStart;
@@ -213,7 +213,7 @@ const BioTerminal = () => {
               return <span key={tokenIdx} style={{ color: token.color }}>{displayedToken}</span>;
             })}
             {visibleChars >= lineStart && visibleChars < globalCharCount && (
-              <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} style={{ borderLeft: '2px solid var(--accent-main)', marginLeft: '1px' }} />
+              <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ duration: 0.8, repeat: Infinity }} style={{ borderLeft: '2px solid var(--accent-main)', marginLeft: '1px', height: '1.2rem', display: 'inline-block' }} />
             )}
           </div>
         );
@@ -226,7 +226,7 @@ const About = () => {
   const { t } = useTranslation();
 
   return (
-    <section id="about" style={{ padding: '3rem 2rem 1rem', background: 'transparent' }}>
+    <section id="about" style={{ padding: '2rem 2rem 1.5rem', background: 'transparent' }}>
       <div className="container">
         <motion.h2 
           initial={{ opacity: 0, y: 20 }}
@@ -234,7 +234,7 @@ const About = () => {
           viewport={{ once: true }}
           style={{ 
             fontSize: '3rem', 
-            marginBottom: '4rem', 
+            marginBottom: '2rem', 
             textAlign: 'center',
             fontFamily: "'Chakra Petch', sans-serif"
           }}
@@ -242,9 +242,9 @@ const About = () => {
           <span className="text-gradient">{t('about.title')}</span>
         </motion.h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem', alignItems: 'start' }}>
           
-          {}
+          {/* Card 1: bio.js */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -254,7 +254,7 @@ const About = () => {
             style={{ 
               padding: '2rem', 
               fontFamily: 'var(--font-mono)',
-              minHeight: '260px'
+              minHeight: '340px'
             }}
           >
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--bg-glass-border)', paddingBottom: '1rem' }}>
@@ -266,14 +266,14 @@ const About = () => {
             <BioTerminal />
           </motion.div>
 
-          {}
+          {/* Card 2: coding.js */}
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6 }}
             className="glass-panel"
-            style={{ padding: '2rem', fontFamily: 'var(--font-mono)', minHeight: '260px' }}
+            style={{ padding: '2rem', fontFamily: 'var(--font-mono)', minHeight: '340px' }}
           >
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--bg-glass-border)', paddingBottom: '1rem' }}>
               <div style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--danger)' }} />

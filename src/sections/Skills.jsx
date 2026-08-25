@@ -25,14 +25,14 @@ const Skills = () => {
   ];
 
   return (
-    <section id="skills" className="container" style={{ padding: '4rem 2rem 3rem' }}>
+    <section id="skills" className="container" style={{ padding: '2rem 2rem 1.5rem' }}>
       <motion.h2 
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-100px" }}
         style={{ 
           fontSize: '3rem', 
-          marginBottom: '4rem', 
+          marginBottom: '2rem', 
           textAlign: 'center',
           fontFamily: "'Chakra Petch', sans-serif"
         }}

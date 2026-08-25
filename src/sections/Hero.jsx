@@ -51,12 +51,13 @@ const Hero = () => {
 
   return (
     <section id="home" style={{ 
-      minHeight: '100vh', 
+      minHeight: '85vh', 
       display: 'flex', 
       flexDirection: 'column',
       justifyContent: 'center',
       position: 'relative',
-      paddingTop: '2rem'
+      paddingTop: '6rem',
+      paddingBottom: '2rem'
     }} className="container">
       
       <div style={{ maxWidth: '1000px', zIndex: 10 }}>

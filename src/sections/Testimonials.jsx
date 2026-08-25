@@ -39,9 +39,9 @@ const Testimonials = () => {
   };
 
   return (
-    <section id="testimonials" style={{ padding: '4rem 2rem', background: 'transparent', position: 'relative', overflow: 'hidden' }}>
-      <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <header style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+    <section id="testimonials" style={{ padding: '2rem 2rem', background: 'transparent', position: 'relative', overflow: 'hidden' }}>
+      <div className="container">
+        <header style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
