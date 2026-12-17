@@ -6,8 +6,8 @@ interface Props {
   locale: Locale;
 }
 
-const { locale } = Astro.props;
-const progressTemplate = t(locale, 'intro.progress');
+const introLocale: Locale = 'en';
+const progressTemplate = t(introLocale, 'intro.progress');
 ---
 
 <script is:inline>
@@ -29,35 +29,36 @@ const progressTemplate = t(locale, 'intro.progress');
 <div
   id="bsod-intro"
   class="bsod-intro"
+  lang="en"
   role="dialog"
   aria-modal="true"
-  aria-label={t(locale, 'intro.headline')}
+  aria-label={t(introLocale, 'intro.headline')}
   data-progress-template={progressTemplate}
 >
   <div class="bsod-content">
-    <div class="bsod-face" aria-hidden="true">{t(locale, 'intro.sad_face')}</div>
+    <div class="bsod-face" aria-hidden="true">{t(introLocale, 'intro.sad_face')}</div>
 
     <div class="bsod-message">
-      <p>{t(locale, 'intro.headline')}</p>
-      <p>{t(locale, 'intro.subline')}</p>
+      <p>{t(introLocale, 'intro.headline')}</p>
+      <p>{t(introLocale, 'intro.subline')}</p>
       <p class="mt-2">
-        <span class="bsod-highlight">{t(locale, 'intro.highlight')}</span>
+        <span class="bsod-highlight">{t(introLocale, 'intro.highlight')}</span>
       </p>
     </div>
 
     <p id="bsod-progress" class="bsod-progress">
-      {t(locale, 'intro.progress', { percent: 0 })}
+      {t(introLocale, 'intro.progress', { percent: 0 })}
     </p>
 
     <p id="bsod-restarting" class="bsod-restarting" aria-live="polite">
-      {t(locale, 'intro.restarting')}
+      {t(introLocale, 'intro.restarting')}
     </p>
 
     <div class="bsod-meta">
-      <p>{t(locale, 'intro.more_info')}</p>
+      <p>{t(introLocale, 'intro.more_info')}</p>
       <p class="mt-2 flex flex-wrap items-center gap-2">
-        <span>{t(locale, 'intro.stop_code_label')}</span>
-        <code class="bsod-stop-code">{t(locale, 'intro.stop_code_value')}</code>
+        <span>{t(introLocale, 'intro.stop_code_label')}</span>
+        <code class="bsod-stop-code">{t(introLocale, 'intro.stop_code_value')}</code>
       </p>
     </div>
   </div>
