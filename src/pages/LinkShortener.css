@@ -181,8 +181,8 @@
         left: 0;
         right: 0;
         height: 70px;
-        background: #0a0a0c;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--bg-glass-border);
         z-index: 2500;
         align-items: center;
         justify-content: space-between;
@@ -196,8 +196,8 @@
         left: 0;
         right: 0;
         height: 85px;
-        background: #0a0a0c;
-        border-top: 1px solid rgba(255, 176, 0, 0.15);
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--bg-glass-border);
         z-index: 2500;
         justify-content: space-around;
         align-items: center;
@@ -285,8 +285,8 @@
 
     .shortener-card, .management-panel {
         width: 100% !important;
-        background: #121217 !important;
-        border: 1px solid rgba(255, 255, 255, 0.03) !important;
+        background: var(--bg-secondary) !important;
+        border: 1px solid var(--bg-glass-border) !important;
         border-radius: 20px !important;
         padding: 1.2rem !important;
         margin-bottom: 1rem !important;
@@ -297,7 +297,7 @@
 
     .mobile-title {
         font-size: 1.3rem !important;
-        color: #ff9a3d !important;
+        color: var(--accent-main) !important;
         text-align: center;
         width: 100% !important;
         margin-bottom: 1rem !important;
@@ -313,15 +313,15 @@
         align-items: center;
         gap: 0.6rem;
         font-size: 0.75rem !important;
-        color: #fff !important;
+        color: var(--text-primary) !important;
         margin-bottom: 0.6rem !important;
         text-transform: uppercase;
         font-weight: 700;
     }
 
     .main-input, .slug-input-wrapper {
-        background: #1a1a21 !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        background: var(--bg-primary) !important;
+        border: 1px solid var(--bg-glass-border) !important;
         height: 50px !important;
         border-radius: 10px !important;
     }
@@ -329,26 +329,26 @@
     .main-input, .slug-input {
         background: transparent !important;
         border: none !important;
-        color: #fff !important;
+        color: var(--text-primary) !important;
         font-size: 0.9rem !important;
         width: 100%;
         outline: none !important;
     }
 
     .slug-input-wrapper span {
-        color: rgba(255, 255, 255, 0.4);
+        color: var(--text-muted);
         font-size: 0.85rem;
         margin-right: 5px;
         font-weight: 700;
     }
 
     .shorten-btn {
-        background: #ff9a3d !important;
+        background: var(--accent-main) !important;
         height: 60px !important;
         border-radius: 14px !important;
         font-size: 1.1rem !important;
         font-weight: 800 !important;
-        color: #000 !important;
+        color: #ffffff !important;
         width: 100% !important;
         margin-top: 1rem;
         box-shadow: 0 10px 20px rgba(255, 154, 61, 0.2) !important;

@@ -1,0 +1,15 @@
+---
+import { DEFAULT_LOCALE } from '../i18n/config';
+---
+
+<!doctype html>
+<html lang={DEFAULT_LOCALE}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=/${DEFAULT_LOCALE}/`} />
+    <script define:vars={{ defaultLocale: DEFAULT_LOCALE }}>
+      window.location.replace('/' + defaultLocale + '/');
+    </script>
+  </head>
+  <body></body>
+</html>

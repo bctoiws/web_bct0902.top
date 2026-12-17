@@ -1,0 +1,74 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Navbar from '../components/common/Navbar.astro';
+import Footer from '../components/common/Footer.astro';
+import { LOCALE_METADATA, SUPPORTED_LOCALES, type Locale } from '../i18n/config';
+import { getLocalizedPath, t } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  hideChrome?: boolean;
+}
+
+const {
+  locale,
+  title = t(locale, 'hero.title'),
+  description = t(locale, 'hero.subtitle'),
+  hideChrome = false,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const siteOrigin = Astro.site?.origin ?? 'https://bct0902.top';
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/logobct.png" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    {SUPPORTED_LOCALES.map((loc) => (
+      <link
+        rel="alternate"
+        hreflang={LOCALE_METADATA[loc].bcp47}
+        href={`${siteOrigin}${getLocalizedPath(loc, currentPath)}`}
+      />
+    ))}
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={`${siteOrigin}${getLocalizedPath('vi', currentPath)}`}
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-white"
+    >
+      {t(locale, 'ui.skip_to_content')}
+    </a>
+
+    {!hideChrome && <Navbar locale={locale} />}
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    {!hideChrome && <Footer locale={locale} />}
+  </body>
+</html>

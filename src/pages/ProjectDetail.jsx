@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { db } from '../firebase';
 import { doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import ReactMarkdown from 'react-markdown';
@@ -25,7 +25,7 @@ import LoadingScreen from '../components/LoadingScreen';
 const ProjectDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t, locale } = useLocale();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeImageIdx, setActiveImageIdx] = useState(null);
@@ -105,7 +105,7 @@ const ProjectDetail = () => {
             </div>
 
             <h1 style={{ fontSize: '3rem', fontFamily: 'Chakra Petch', marginBottom: '1rem' }} className="text-gradient">
-              {i18n.language === 'en' && project.titleEn ? project.titleEn : project.title}
+              {locale === 'en' && project.titleEn ? project.titleEn : project.title}
             </h1>
 
             {/* Meta Tags Bar */}
@@ -162,7 +162,7 @@ const ProjectDetail = () => {
               color: 'var(--text-secondary)', lineHeight: '1.8', fontSize: '1.1rem'
             }}>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {(i18n.language === 'en' && project.contentEn) ? project.contentEn : (project.content || project.fullDescription || project.longDescription || project.description || '')}
+                {(locale === 'en' && project.contentEn) ? project.contentEn : (project.content || project.fullDescription || project.longDescription || project.description || '')}
               </ReactMarkdown>
             </div>
           </motion.main>

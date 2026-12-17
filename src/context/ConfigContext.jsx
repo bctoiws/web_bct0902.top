@@ -8,7 +8,7 @@ export const useConfig = () => useContext(ConfigContext);
 
 export const DEFAULT_CONFIG = {
   appearance: {
-    theme: 'dark',
+    theme: 'light',
     logoUrl: '/logobct.png',
     backgroundBlur: true,
     particleEffects: true,

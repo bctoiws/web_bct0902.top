@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /vi/admin
+Disallow: /en/admin
+Disallow: /vi/login
+Disallow: /en/login
+
+Sitemap: https://bct0902.top/sitemap.xml

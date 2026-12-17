@@ -1,35 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import TechSphere from '../components/TechSphere';
 import QuoteCarousel from '../components/QuoteCarousel';
 import { MessageSquare, Globe } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
 import SocialIcon from '../components/SocialIcon';
 
-const RandomCounter = () => {
-  const [count, setCount] = useState(10977846);
-
-  useEffect(() => {
-    
-    const schedule = () => {
-      const delay = 2000 + Math.random() * 2000; 
-      return setTimeout(() => {
-        setCount(prev => prev + Math.floor(Math.random() * 3) + 1);
-        schedule();
-      }, delay);
-    };
-    const timer = schedule();
-    return () => clearTimeout(timer);
-  }, []);
-
-  const formatted = count.toLocaleString('de-DE');
-
-  return <span>{formatted}+</span>;
-};
-
 const Hero = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const { config } = useConfig();
   
   const activeSocials = (config?.social_links && config.social_links.length > 0)
@@ -197,51 +176,6 @@ const Hero = () => {
                 </span>
               </a>
             ))}
-          </motion.div>
-
-          {}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 1.5 }}
-            style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '1rem', 
-              fontFamily: '"Share Tech Mono", monospace',
-              padding: '0.5rem 1.25rem',
-              borderRadius: '12px',
-              border: '1px solid var(--bg-glass-border)',
-              background: 'var(--bg-glass)',
-              height: '74px'
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <span style={{ fontSize: '1.2rem', fontWeight: 400, color: 'var(--accent-main)', minWidth: '140px' }}>
-                <RandomCounter />
-              </span>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                total likes
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
-              <motion.span 
-                animate={{ scale: [1, 1.3, 1], rotate: [0, 15, -15, 0] }} 
-                transition={{ duration: 0.8, repeat: Infinity }}
-                style={{ fontSize: '1.4rem', cursor: 'default' }}
-                title="Love"
-              >
-                ❤️
-              </motion.span>
-              <motion.span 
-                animate={{ y: [0, -8, 0], scale: [1, 1.2, 1] }} 
-                transition={{ duration: 1, repeat: Infinity, delay: 0.2 }}
-                style={{ fontSize: '1.4rem', cursor: 'default' }}
-                title="Like"
-              >
-                👍
-              </motion.span>
-            </div>
           </motion.div>
         </div>
       </div>

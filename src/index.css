@@ -1,26 +1,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Fira+Code:wght@400;600&family=Share+Tech+Mono&display=swap');
 
 :root {
-  
-  --bg-primary: #07070b;
-  --bg-secondary: #12131c;
-  --bg-glass: rgba(18, 19, 28, 0.6);
-  --bg-glass-border: rgba(255, 255, 255, 0.05);
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-glass-border: rgba(15, 23, 42, 0.08);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #94a3b8;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
 
-  --accent-main: #ff9a3d; 
-  --accent-secondary: #ffb000; 
-  --accent-gold: #ffb000; 
-  --accent-glow: rgba(255, 154, 61, 0.5);
-  
+  --accent-main: #ea580c;
+  --accent-secondary: #f59e0b;
+  --accent-gold: #f59e0b;
+  --accent-glow: rgba(234, 88, 12, 0.25);
+
   --success: #10b981;
   --danger: #ef4444;
 
   --color-social-facebook: #1877F2;
-  --color-social-github: #ffffff;
+  --color-social-github: #0f172a;
   --color-social-youtube: #FF0000;
   --color-social-linkedin: #0A66C2;
   --color-social-messenger: #0084FF;
@@ -28,28 +27,12 @@
   --font-sans: 'Inter', sans-serif;
   --font-heading: 'Outfit', sans-serif;
   --font-mono: 'Fira Code', monospace;
-  
+
   --font-tech: 'Chakra Petch', sans-serif;
-  
+
   --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   --section-title-size: clamp(1.8rem, 5vw, 3rem);
-}
-
-[data-theme='light'] {
-  --bg-primary: #f8fafc;
-  --bg-secondary: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.85);
-  --bg-glass-border: rgba(0, 0, 0, 0.08);
-
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-
-  --accent-main: #ea580c; 
-  --accent-secondary: #f59e0b; 
-  --accent-gold: #f59e0b; 
-  --accent-glow: rgba(234, 88, 12, 0.25);
 }
 
 * {
@@ -119,7 +102,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .btn-primary {
   background: var(--accent-main);
-  color: #000;
+  color: #ffffff;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
   font-family: var(--font-heading);
@@ -127,22 +110,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: 0.9rem;
   letter-spacing: 0.5px;
   border: 1px solid transparent;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all var(--transition-normal);
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  filter: brightness(1.08);
-}
-
-[data-theme='light'] .btn-primary {
-  background: var(--accent-main);
-  color: #ffffff;
-}
-[data-theme='light'] .btn-primary:hover {
   background: #c2410c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .btn-secondary {
@@ -204,8 +179,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         left: 0;
         right: 0;
         height: 70px;
-        background: #0a0a0c;
-        border-top: 1px solid rgba(255, 176, 0, 0.15);
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--bg-glass-border);
         z-index: 2500;
         justify-content: space-around;
         align-items: center;

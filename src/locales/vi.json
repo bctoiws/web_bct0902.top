@@ -29,23 +29,23 @@
     "title": "< Giới_thiệu />",
     "bio_file": "bio.js",
     "coding_file": "coding.js",
-    "hometown_label": "Hometown",
-    "hometown_value": "Ha Tinh",
-    "residence_label": "Residence",
-    "residence_value": "Lam Dong",
-    "major_label": "Major",
-    "major_value": "Information Technology",
-    "hobbies_label": "Hobbies",
-    "hobbies_music": "Music",
-    "hobbies_walking": "Walking",
-    "hobbies_apples": "Eating apples",
-    "role_label": "Role",
-    "role_value": "12 Tiger cans / 2 side dishes",
-    "skills_label": "Skills",
-    "skills_wrong_code": "Wrong code",
-    "skills_wrong_logic": "Wrong logic",
-    "skills_wrong_design": "Wrong design",
-    "skills_wrong_handsome": "Wrong because too handsome"
+    "hometown_label": "Quê quán",
+    "hometown_value": "Hà Tĩnh",
+    "residence_label": "Nơi ở",
+    "residence_value": "Lâm Đồng",
+    "major_label": "Chuyên ngành",
+    "major_value": "Công nghệ thông tin",
+    "hobbies_label": "Sở thích",
+    "hobbies_music": "Nghe nhạc",
+    "hobbies_walking": "Đi dạo",
+    "hobbies_apples": "Ăn táo",
+    "role_label": "Vai trò",
+    "role_value": "12 lon Tiger / 2 đĩa mồi",
+    "skills_label": "Kỹ năng",
+    "skills_wrong_code": "Sai code",
+    "skills_wrong_logic": "Sai logic",
+    "skills_wrong_design": "Sai thiết kế",
+    "skills_wrong_handsome": "Sai vì quá đẹp trai"
   },
   "skills": {
     "title": "< Công_Nghệ />",
@@ -88,46 +88,46 @@
   "sections": {
     "memories_title": "< Ký_Ức_Digital />",
     "memories_subtitle": "Những lăng kính thời gian lưu giữ hành trình công nghệ.",
-    "timeline_title": "< Lịch_Sử_Iris />"
+    "timeline_title": "< Lịch_Sử_Hành_Trình />"
   },
   "mobile": {
     "notice_title": "BẢO TRÌ PHÒNG TRƯNG BÀY",
-    "notice_desc": "BCT0902 đang cật lực phát triển giao diện Mobile. Hiện tại, IRIS AI chỉ sẵn sàng cho trải nghiệm hoàn hảo trên Máy tính. Vui lòng chờ xíu nhé!",
+    "notice_desc": "BCT0902 đang hoàn thiện giao diện Mobile. Một số tính năng nâng cao hiện tối ưu nhất trên Máy tính. Mong bạn thông cảm!",
     "notice_back": "Quay lại bằng PC"
   },
   "testimonials": {
     "title": "< ĐƯỢC TIN TƯỞNG />",
-    "subtitle": "Mọi người đang nói gì về trải nghiệm với IRIS AI.",
+    "subtitle": "Cảm nhận từ đồng nghiệp và người dùng về các sản phẩm của BCT0902.",
     "list": {
       "1": {
         "name": "Alex Johnson",
         "role": "Senior Developer @ TechCorp",
-        "content": "IRIS AI đã thay đổi hoàn toàn cách nhóm chúng tôi tiếp cận gỡ lỗi. Logic của Chef Assistant là một bước đột phá."
+        "content": "Cách Bùi Công Tới tổ chức mã nguồn và xử lý bài toán rất gọn gàng, dễ bảo trì và giàu tính thực tiễn."
       },
       "2": {
         "name": "Sarah Chen",
         "role": "Nhà thiết kế UI/UX",
-        "content": "Thẩm mỹ của hệ sinh thái IRIS là vô song. Thật hiếm khi thấy một bộ công cụ AI vừa đẹp vừa hiệu quả như vậy."
+        "content": "Giao diện các sản phẩm web của BCT0902 luôn sạch sẽ, tinh tế và chú trọng trải nghiệm trên cả máy tính lẫn điện thoại."
       },
       "3": {
         "name": "Marco Rossi",
         "role": "Chuyên gia E-learning",
-        "content": "Youtube Smart Analyzer đã giúp tôi tiết kiệm hàng trăm giờ chép lời thủ công. Chính xác, nhanh chóng và trực quan."
+        "content": "Công cụ tạo trắc nghiệm Quiz Maker giúp tôi biên soạn và chia sẻ bài kiểm tra cho học viên nhanh chóng, trực quan."
       },
       "4": {
         "name": "David Miller",
-        "role": "CTO @ InnovateAI",
-        "content": "Khả năng suy luận ngôn ngữ của IRIS vượt xa mong đợi. Đây là một đối tác kỹ thuật số thực thụ cho mọi lập trình viên."
+        "role": "CTO @ InnovateTech",
+        "content": "Tư duy kỹ thuật vững vàng từ hạ tầng đến giao diện. BCT0902 là một cộng tác viên đáng tin cậy cho mọi dự án web."
       },
       "5": {
         "name": "Elena Petrova",
         "role": "Quản lý sản phẩm",
-        "content": "Tôi yêu sự tỉ mỉ trong từng chi tiết giao diện. IRIS không chỉ là công cụ, nó là một tác phẩm nghệ thuật kỹ thuật số."
+        "content": "Tôi đánh giá cao sự tỉ mỉ trong từng chi tiết nhỏ và tốc độ phản hồi nhanh của hệ thống tiện ích mà BCT0902 xây dựng."
       },
       "6": {
         "name": "Kaito Tanaka",
         "role": "Kỹ sư Full Stack",
-        "content": "Từ logic Backend đến sự mượt mà của Frontend, IRIS thể hiện một trình độ hoàn thiện cực kỳ cao. Rất ấn tượng!"
+        "content": "Từ công cụ rút gọn liên kết đến các ứng dụng web tĩnh hiện đại, sản phẩm của BCT0902 thể hiện độ hoàn thiện rất cao."
       }
     }
   },
@@ -174,10 +174,6 @@
       "desc": "Phụ trách mảng CNTT tại Công ty Chính Nam Biên Hòa trong 1 năm 7 tháng. Hiện tại tôi đang tự do và sẵn sàng cho những thử thách mới."
     }
   },
-  "blog": {
-    "title": "AI INSIGHTS",
-    "subtitle": "Khám phá ranh giới của AI, Web Development và Sáng tạo kỹ thuật số."
-  },
   "admin": {
     "dashboard": "BẢNG ĐIỀU KHIỂN",
     "newsletters": "BẢN TIN",
@@ -185,7 +181,7 @@
   },
   "shortener": {
     "title": "RÚT GỌN LIÊN KẾT",
-    "subtitle": "Hệ thống rút gọn link thông minh cho Iris Ecosystem",
+    "subtitle": "Hệ thống rút gọn liên kết thông minh của BCT0902",
     "long_url_label": "ĐƯỜNG DẪN GỐC (LONG URL)",
     "long_url_placeholder": "Dán link dài tại đây (https://...)",
     "custom_slug_label": "MÃ ĐỊNH DANH TÙY CHỈNH (SLUG)",
@@ -215,7 +211,7 @@
     "download_qr": "TẢI QR",
     "download_high_res_qr": "TẢI QR CHẤT LƯỢNG CAO",
     "sys_notification": "THÔNG BÁO HỆ THỐNG",
-    "welcome_msg": "Chào mừng ngài đến với trình rút gọn liên kết BCT IRIS.",
+    "welcome_msg": "Chào mừng bạn đến với trình rút gọn liên kết BCT0902.",
     "guest_rule": "Tài khoản khách: Liên kết sẽ tự động hết hạn sau 30 ngày.",
     "member_rule": "Tài khoản thành viên: Lưu trữ vĩnh viễn và có quyền quản lý, chỉnh sửa liên kết.",
     "login_cta": "Hãy đăng nhập để có quyền kiểm soát tối đa!",
@@ -255,7 +251,9 @@
     "subtitle": "Bộ sưu tập phần mềm, ứng dụng và tiện ích phần cứng",
     "loading": "ĐANG TẢI DỮ LIỆU TIỆN ÍCH...",
     "empty": "Chưa có dự án hoặc tiện ích nào được công bố.",
-    "view_details": "CHI TIẾT"
+    "view_details": "CHI TIẾT",
+    "error_load": "Không thể tải danh sách tiện ích. Vui lòng thử lại.",
+    "error_timeout": "Kết nối tải tiện ích quá thời gian chờ (12 giây)."
   },
   "project": {
     "back": "QUAY LẠI TIỆN ÍCH",
@@ -283,6 +281,62 @@
     "back": "QUAY LẠI DANH SÁCH",
     "empty": "Chưa có bài viết nào. Hãy quay lại sau!",
     "read_more": "ĐỌC BÀI VIẾT",
-    "loading": "Đang tải bài viết..."
+    "loading": "Đang tải bài viết...",
+    "error_load": "Không thể tải dữ liệu bài viết. Vui lòng thử lại.",
+    "error_timeout": "Kết nối tải bài viết quá thời gian chờ (12 giây).",
+    "retry": "Thử lại"
+  },
+  "ui": {
+    "brand_name": "BCT0902",
+    "skip_to_content": "Chuyển đến nội dung chính",
+    "menu_open": "Mở menu điều hướng",
+    "menu_close": "Đóng menu điều hướng",
+    "switch_language": "Đổi ngôn ngữ",
+    "quiz": "Trắc nghiệm",
+    "quiz_maker": "Tạo Quiz",
+    "all_rights": "BCT0902 Studio",
+    "loading_module": "Đang tải mô-đun...",
+    "not_found_slug": "Không tìm thấy liên kết rút gọn hoặc liên kết đã hết hạn.",
+    "redirecting": "Đang chuyển hướng...",
+    "open_menu": "Menu"
+  },
+  "intro": {
+    "sad_face": ":(",
+    "headline": "Portfolio của bạn vừa gặp sự cố.",
+    "subline": "Sai code. Sai thiết kế.",
+    "highlight": "Nhưng phần đẹp trai thì hoạt động hoàn hảo.",
+    "progress": "{{percent}}% hoàn tất — đang thu thập cá tính…",
+    "restarting": "Đang khởi động lại với tư cách Bùi Công Tới…",
+    "more_info": "Để biết thêm thông tin về sự cố này, hãy truy cập bct0902.top",
+    "stop_code_label": "Mã lỗi:",
+    "stop_code_value": "TOO_HANDSOME_TO_DEBUG"
+  },
+  "quiz_intro": {
+    "badge": "NỀN TẢNG TRẮC NGHIỆM",
+    "title": "Tạo & Chia Sẻ Đề Trắc Nghiệm Nhanh Chóng",
+    "subtitle": "Nhập đề trực tiếp từ file Word (.docx), văn bản hoặc tạo thủ công. Hỗ trợ bấm giờ, chấm điểm tức thì và chia sẻ qua đường dẫn ngắn.",
+    "feature_1": "Nhập đề từ .docx hoặc tạo thủ công",
+    "feature_2": "Chia sẻ bài thi qua link riêng",
+    "feature_3": "Tương thích mượt trên điện thoại & máy tính"
+  },
+  "seo": {
+    "home_title": "Bùi Công Tới | Portfolio & Công Nghệ",
+    "home_desc": "Trang web cá nhân của Bùi Công Tới — chia sẻ dự án, bài viết công nghệ, hành trình và các tiện ích web.",
+    "blog_title": "Góc Nhìn Công Nghệ | BCT0902",
+    "blog_desc": "Bài viết chuyên sâu về AI, phát triển Web và sáng tạo kỹ thuật số.",
+    "chronicles_title": "Hành Trình Cá Nhân | BCT0902",
+    "chronicles_desc": "Dòng thời gian học tập, dự án và cột mốc phát triển chuyên môn.",
+    "showcase_title": "Phòng Trưng Bày & Tiện Ích | BCT0902",
+    "showcase_desc": "Bộ sưu tập phần mềm, ứng dụng web và tiện ích phần cứng của BCT0902.",
+    "shortener_title": "Rút Gọn Liên Kết & Mã QR | BCT0902",
+    "shortener_desc": "Công cụ rút gọn URL nhanh, tạo mã QR và quản lý liên kết.",
+    "quiz_maker_title": "Tạo Đề Trắc Nghiệm Online | BCT0902",
+    "quiz_maker_desc": "Tạo bài kiểm tra trắc nghiệm từ file Word hoặc thủ công và chia sẻ trực tuyến.",
+    "quiz_player_title": "Làm Bài Trắc Nghiệm | BCT0902",
+    "quiz_player_desc": "Giao diện làm bài trắc nghiệm trực tuyến nhanh, rõ ràng trên mọi thiết bị.",
+    "login_title": "Đăng Nhập | BCT0902",
+    "login_desc": "Đăng nhập tài khoản để quản lý liên kết, bài trắc nghiệm và nội dung.",
+    "admin_title": "Bảng Quản Trị | BCT0902",
+    "admin_desc": "Khu vực quản trị nội dung và hệ thống BCT0902."
   }
 }

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE } from '../i18n/config';
+import { getLocalizedPath, t } from '../i18n/utils';
+
+const locale = DEFAULT_LOCALE;
+---
+
+<BaseLayout locale={locale} title={`404 | ${t(locale, 'ui.brand_name')}`}>
+  <section class="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center sm:px-6">
+    <span class="font-[var(--font-mono)] text-5xl font-extrabold text-[var(--accent-primary)]">404</span>
+    <h1 class="mt-4 text-2xl font-bold text-[var(--text-primary)]">
+      {t(locale, 'not_found.page_not_found_title')}
+    </h1>
+    <p class="mt-2 text-sm text-[var(--text-muted)]">
+      {t(locale, 'not_found.page_not_found_desc')}
+    </p>
+    <a href={getLocalizedPath(locale, '/')} class="btn-accent mt-6">
+      {t(locale, 'not_found.back_home')}
+    </a>
+  </section>
+</BaseLayout>

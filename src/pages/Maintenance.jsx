@@ -2,11 +2,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ShieldAlert, Home, ArrowLeft, Construction, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 
 const Maintenance = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t } = useLocale();
 
   return (
     <div className="maintenance-container" style={{
@@ -109,7 +109,7 @@ const Maintenance = () => {
             margin: 0,
             lineHeight: 1.2
           }}>
-            <span className="text-gradient">IRIS SYSTEM LOCK</span>
+            <span className="text-gradient">BCT0902 SYSTEM LOCK</span>
           </h1>
           <p style={{ 
             color: 'var(--text-secondary)', 

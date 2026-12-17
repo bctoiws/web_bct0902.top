@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { motion } from 'framer-motion';
 import { ExternalLink, GitBranch } from 'lucide-react';
 import { getDocs, collection } from 'firebase/firestore';
 import { db } from '../firebase';
 
 const Projects = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const [projects, setProjects] = useState([]);
 
   useEffect(() => {

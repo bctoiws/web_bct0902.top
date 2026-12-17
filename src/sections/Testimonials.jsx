@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { Quote, Star } from 'lucide-react';
 
 const Testimonials = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {

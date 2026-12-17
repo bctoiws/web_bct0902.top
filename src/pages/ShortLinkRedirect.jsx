@@ -4,11 +4,11 @@ import { db } from '../firebase';
 import { doc, getDoc, updateDoc, increment } from 'firebase/firestore';
 import { motion } from 'framer-motion';
 import { Loader2, AlertCircle, ArrowLeft } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import NotFound from './NotFound';
 
 const ShortLinkRedirect = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const { slug } = useParams();
   const navigate = useNavigate();
   const [status, setStatus] = useState('loading'); 

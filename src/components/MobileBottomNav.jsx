@@ -2,10 +2,10 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, ClipboardList, Users, HelpCircle, Link2, Layout } from 'lucide-react';
 
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 
 const MobileBottomNav = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const location = useLocation();
   const path = location.pathname;
 

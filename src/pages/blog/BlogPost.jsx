@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../../i18n/LocaleContext';
 import { ChevronLeft, Calendar, User, Tag, Share2 } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
@@ -11,7 +11,7 @@ import remarkGfm from 'remark-gfm';
 const BlogPost = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { t, i18n } = useTranslation();
+    const { t, locale } = useLocale();
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -27,10 +27,10 @@ const BlogPost = () => {
         fetchPost();
     }, [id]);
 
-    if (loading) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('blog.loading', 'Loading insight...')}</div>;
-    if (!post) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('blog.empty', 'Insight not found.')}</div>;
+    if (loading) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('blog.loading')}</div>;
+    if (!post) return <div style={{ paddingTop: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>{t('blog.empty')}</div>;
 
-    const isEn = i18n.language === 'en';
+    const isEn = locale === 'en';
     const displayTitle = (isEn && post.titleEn) ? post.titleEn : post.title;
     const displayContent = (isEn && post.contentEn) ? post.contentEn : post.content;
 

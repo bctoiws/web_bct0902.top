@@ -1,0 +1,133 @@
+---
+import { LOCALE_METADATA, SUPPORTED_LOCALES, type Locale } from '../../i18n/config';
+import { getLocalizedPath, switchLocalePath, t } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { key: 'nav.home', href: getLocalizedPath(locale, '/') },
+  { key: 'nav.showcase', href: getLocalizedPath(locale, '/showcase') },
+  { key: 'nav.blog', href: getLocalizedPath(locale, '/blog') },
+  { key: 'nav.chronicles', href: getLocalizedPath(locale, '/chronicles') },
+  { key: 'nav.shortener', href: getLocalizedPath(locale, '/shortener') },
+  { key: 'ui.quiz_maker', href: getLocalizedPath(locale, '/quiz-maker') },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a
+      href={getLocalizedPath(locale, '/')}
+      class="flex min-h-[44px] items-center gap-2.5 font-[var(--font-heading)] text-lg font-extrabold tracking-tight text-[var(--text-primary)]"
+    >
+      <img src="/logobct.png" alt={t(locale, 'ui.brand_name')} class="h-8 w-8 rounded-lg object-contain" width="32" height="32" />
+      <span>{t(locale, 'ui.brand_name')}</span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+      {navItems.map((item) => {
+        const isActive = currentPath === item.href || (item.href !== getLocalizedPath(locale, '/') && currentPath.startsWith(item.href));
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              isActive
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            {t(locale, item.key)}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <div
+        class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+        role="group"
+        aria-label={t(locale, 'ui.switch_language')}
+      >
+        {SUPPORTED_LOCALES.map((loc) => (
+          <a
+            href={switchLocalePath(currentPath, loc)}
+            class:list={[
+              'min-h-[36px] min-w-[38px] inline-flex items-center justify-center rounded-md px-2.5 text-xs font-semibold transition-colors',
+              loc === locale
+                ? 'bg-[var(--accent-primary)] text-white'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+            ]}
+            hreflang={LOCALE_METADATA[loc].bcp47}
+          >
+            {LOCALE_METADATA[loc].shortLabel}
+          </a>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label={t(locale, 'ui.menu_open')}
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav-drawer"
+    class="hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 md:hidden"
+  >
+    <nav class="flex flex-col gap-1" aria-label="Mobile navigation">
+      {navItems.map((item) => {
+        const isActive = currentPath === item.href || (item.href !== getLocalizedPath(locale, '/') && currentPath.startsWith(item.href));
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              isActive
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+            ]}
+          >
+            {t(locale, item.key)}
+          </a>
+        );
+      })}
+      <a
+        href={getLocalizedPath(locale, '/admin')}
+        class="mt-1 flex min-h-[44px] items-center rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+      >
+        {t(locale, 'nav.admin')}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  function setupMobileMenu() {
+    const btn = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-nav-drawer');
+    if (!btn || !drawer) return;
+
+    btn.addEventListener('click', () => {
+      const isOpen = !drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupMobileMenu);
+</script>

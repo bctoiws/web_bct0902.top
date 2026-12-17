@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useTheme } from '../hooks/useTheme';
-import { Moon, Sun, Globe, User, Zap, LogOut, Settings, X, Save } from 'lucide-react';
+import { useLocale } from '../i18n/LocaleContext';
+import { Globe, User, Zap, LogOut, Settings, X, Save } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useConfig } from '../context/ConfigContext';
@@ -14,8 +13,7 @@ const Navbar = () => {
   const { config } = useConfig();
   const { currentUser, isAdmin, logout } = useAuth();
   const logoUrl = config?.appearance?.logoUrl || '/logobct.png';
-  const { t, i18n } = useTranslation();
-  const { theme, toggleTheme } = useTheme();
+  const { t, locale, setLocale } = useLocale();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -44,8 +42,8 @@ const Navbar = () => {
   }, [currentUser]);
 
   const toggleLanguage = () => {
-    const newLang = i18n.language === 'vi' ? 'en' : 'vi';
-    i18n.changeLanguage(newLang);
+    const newLang = locale === 'vi' ? 'en' : 'vi';
+    setLocale(newLang);
   };
 
   const getAvatarFallback = () => {
@@ -140,7 +138,7 @@ const Navbar = () => {
                       e.target.style.color = 'inherit';
                     }}
                   >
-                    {link === 'quiz' ? 'QUIZ MAKER' : t(`nav.${link}`)}
+                    {link === 'quiz' ? t('ui.quiz_maker') : t(`nav.${link}`)}
                   </Link>
                 ) : (
                   <a 
@@ -174,37 +172,13 @@ const Navbar = () => {
 
         <div style={{ flex: '1 1 0', display: 'flex', justifyContent: 'flex-end', gap: '1.2rem', alignItems: 'center', minWidth: 0 }}>
           <button 
-            onClick={toggleTheme} 
-            aria-label={theme === 'dark' ? "Chuyển sang Giao diện Sáng" : "Chuyển sang Giao diện Tối"}
-            title={theme === 'dark' ? "Chuyển sang Giao diện Sáng" : "Chuyển sang Giao diện Tối"}
-            style={{ 
-              color: 'var(--text-primary)', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid var(--bg-glass-border)',
-              cursor: 'pointer',
-              flexShrink: 0,
-              transition: 'all 0.3s ease'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
-            onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)'}
-          >
-            {theme === 'dark' ? <Sun size={20} color="var(--accent-gold)" /> : <Moon size={20} color="var(--accent-main)" />}
-          </button>
-
-          <button 
             onClick={toggleLanguage} 
-            aria-label="Chuyển đổi Ngôn ngữ Language"
-            title="Chuyển đổi Ngôn ngữ Language"
-            style={{ color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0, height: '44px', padding: '0 0.5rem', borderRadius: '8px', cursor: 'pointer' }}
+            aria-label={t('ui.switch_language')}
+            title={t('ui.switch_language')}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0, height: '44px', padding: '0 0.5rem', borderRadius: '8px', cursor: 'pointer' }}
           >
             <Globe size={20} />
-            <span style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>{i18n.language.toUpperCase()}</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>{locale.toUpperCase()}</span>
           </button>
 
           <div style={{ width: '1px', height: '24px', background: 'var(--bg-glass-border)', flexShrink: 0 }} />

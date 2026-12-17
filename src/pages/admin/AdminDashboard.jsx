@@ -535,7 +535,7 @@ const AdminDashboard = () => {
       const drawX = (targetWidth - finalW) / 2 + (dragPos.x * scale);
       const drawY = (targetHeight - finalH) / 2 + (dragPos.y * scale);
 
-      ctx.fillStyle = '#0a0a0c';
+      ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, targetWidth, targetHeight);
       ctx.drawImage(img, drawX, drawY, finalW, finalH);
 
@@ -1542,7 +1542,7 @@ const AdminDashboard = () => {
               style={{ 
                 width: '100%', 
                 height: '280px', 
-                background: '#0a0a0c', 
+                background: 'var(--bg-primary)', 
                 borderRadius: '12px', 
                 border: '2px dashed var(--apple-blue)', 
                 overflow: 'hidden', 

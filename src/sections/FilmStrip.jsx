@@ -1,11 +1,11 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { motion } from 'framer-motion';
 import './FilmStrip.css';
 import { useConfig } from '../context/ConfigContext';
 
 const FilmStrip = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const { config } = useConfig();
   const images = config?.content?.filmStripImages || [];
   const speed = config?.content?.filmStripSpeed || 45;

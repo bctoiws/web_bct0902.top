@@ -1,11 +1,11 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { motion } from 'framer-motion';
 import { useConfig } from '../context/ConfigContext';
 import { APP_PRESET_LOGOS, renderAppLogo } from '../constants/appLogos';
 
 const TrustedApps = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const { config } = useConfig();
 
   const displayApps = (config?.apps && config.apps.length > 0) ? config.apps : APP_PRESET_LOGOS;

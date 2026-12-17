@@ -27,7 +27,7 @@ const LoadingScreen = ({ onComplete }) => {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: '#07070b',
+        backgroundColor: 'var(--bg-primary)',
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',

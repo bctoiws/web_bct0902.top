@@ -1,10 +1,10 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { motion } from 'framer-motion';
 import { Code2, Server, Terminal } from 'lucide-react';
 
 const Skills = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
 
   const skillCategories = [
     {

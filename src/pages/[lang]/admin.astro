@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LegacyToolIsland from '../../components/islands/LegacyToolIsland';
+import { SUPPORTED_LOCALES, resolveLocale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = resolveLocale(Astro.params.lang);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t(locale, 'seo.admin_title')}
+  description={t(locale, 'seo.admin_desc')}
+  hideChrome={true}
+>
+  <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <LegacyToolIsland client:only="react" locale={locale} tool="admin" />
+  </section>
+</BaseLayout>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { MessageSquare, Send, CheckCircle, Globe } from 'lucide-react';
 import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -9,7 +9,7 @@ import { useConfig } from '../context/ConfigContext';
 const Footer = ({ technicalFont }) => {
   const { config } = useConfig();
   const configSocials = config?.socials || {};
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle'); 
 

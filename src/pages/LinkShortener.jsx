@@ -13,12 +13,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { QRCodeCanvas } from 'qrcode.react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import MobileBottomNav from '../components/MobileBottomNav';
 import './LinkShortener.css';
 
 const LinkShortener = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const { currentUser, isAdmin } = useAuth();
   const [longUrl, setLongUrl] = useState('');
   const [customSlug, setCustomSlug] = useState('');
@@ -36,13 +36,7 @@ const LinkShortener = () => {
   const [qrModalLink, setQrModalLink] = useState(null);
   const [activeTab, setActiveTab] = useState('shorten');
 
-  useEffect(() => {
-    const hasSeenPopup = sessionStorage.getItem('bct_shortener_popup');
-    if (!hasSeenPopup) {
-      setShowPopup(true);
-      sessionStorage.setItem('bct_shortener_popup', 'true');
-    }
-  }, []);
+  // Modal stays closed on initial load to avoid blocking user flow
 
   useEffect(() => {
     let unsubscribe;
@@ -336,7 +330,7 @@ const LinkShortener = () => {
               <h1 className="mobile-title" style={{ fontFamily: 'var(--font-tech)', fontWeight: 800, fontSize: '1.4rem', textAlign: 'center', width: '100%' }}>BCT_LINK_SHORTENER</h1>
 
               <p className="subtitle desktop-subtitle">{t('shortener.subtitle')}</p>
-              <p className="subtitle mobile-subtitle" style={{ fontSize: '0.7rem', opacity: 0.6 }}>HỆ THỐNG RÚT GỌN LIÊN KẾT THÔNG MINH - IRIS ECOSYSTEM</p>
+              <p className="subtitle mobile-subtitle" style={{ fontSize: '0.7rem', opacity: 0.6 }}>{t('shortener.subtitle')}</p>
             </div>
 
             <form onSubmit={handleShorten} className="shortener-form">

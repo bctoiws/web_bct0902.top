@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { GraduationCap, Briefcase, School, BookOpen, Star, Rocket } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
 import MobileBottomNav from '../components/MobileBottomNav';
@@ -91,7 +91,7 @@ const Milestone = ({ milestone, index, isLast, image }) => {
         </div>
 
         <div style={{ flex: 1, transform: 'translateZ(20px)' }}> {}
-            <h3 style={{ fontFamily: 'Chakra Petch', fontSize: '1.4rem', color: '#fff', marginBottom: '1rem', letterSpacing: '1px' }}>{milestone.title}</h3>
+            <h3 style={{ fontFamily: 'Chakra Petch', fontSize: '1.4rem', color: 'var(--text-primary)', marginBottom: '1rem', letterSpacing: '1px' }}>{milestone.title}</h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: milestone.achievements?.length > 0 ? '1.5rem' : 0 }}>{milestone.desc}</p>
             
             {milestone.achievements?.length > 0 && (
@@ -111,7 +111,7 @@ const Milestone = ({ milestone, index, isLast, image }) => {
                     transition={{ delay: i * 0.1 }}
                     style={{ 
                       fontSize: '0.9rem', 
-                      color: '#ddd', 
+                      color: 'var(--text-secondary)', 
                       display: 'flex', 
                       alignItems: 'center', 
                       gap: '0.6rem',
@@ -228,7 +228,7 @@ const CurvyPath = ({ scrollYProgress }) => {
 };
 
 const PersonalChronicles = () => {
-  const { t } = useTranslation();
+  const { t, tRaw } = useLocale();
   const { config } = useConfig();
   const containerRef = useRef(null);
   
@@ -242,7 +242,7 @@ const PersonalChronicles = () => {
   const milestones = [];
   for(let i=1; i<=6; i++) {
     const achievementKey = `chronicles.m${i}.achievements`;
-    const achievements = t(achievementKey, { returnObjects: true });
+    const achievements = tRaw(achievementKey);
     
     milestones.push({
       year: t(`chronicles.m${i}.year`),

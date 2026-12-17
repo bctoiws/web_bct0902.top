@@ -88,46 +88,46 @@
   "sections": {
     "memories_title": "< Digital_Memories />",
     "memories_subtitle": "Lenses through time capturing the technical journey.",
-    "timeline_title": "< Iris_Chronicles />"
+    "timeline_title": "< Journey_Chronicles />"
   },
   "mobile": {
     "notice_title": "EXHIBIT UNDER MAINTENANCE",
-    "notice_desc": "BCT0902 is working hard on the Mobile UI. Currently, IRIS AI is optimized for the full PC experience only. Please bear with us!",
+    "notice_desc": "BCT0902 is refining the Mobile experience. Some advanced tools are currently best experienced on Desktop.",
     "notice_back": "Return on PC"
   },
   "testimonials": {
     "title": "< TRUSTED_VOICES />",
-    "subtitle": "What people are saying about their IRIS AI experience.",
+    "subtitle": "What colleagues and users say about BCT0902's web & software work.",
     "list": {
       "1": {
         "name": "Alex Johnson",
         "role": "Senior Developer @ TechCorp",
-        "content": "IRIS AI has completely transformed how our team approaches debugging. The Chef Assistant logic is a game changer."
+        "content": "Bui Cong Toi structures codebases cleanly with a strong focus on maintainability, performance, and practical problem-solving."
       },
       "2": {
         "name": "Sarah Chen",
         "role": "UI/UX Designer",
-        "content": "The aesthetic of the IRIS ecosystem is unparalleled. It's rare to see an AI suite that looks as good as it performs."
+        "content": "BCT0902's web interfaces are consistently crisp, thoughtful, and responsive across both desktop and mobile screens."
       },
       "3": {
         "name": "Marco Rossi",
         "role": "E-learning Specialist",
-        "content": "Youtube Smart Analyzer saved me hundreds of hours of manual transcription. Accurate, fast, and incredibly intuitive."
+        "content": "The Quiz Maker utility makes creating and sharing interactive assessments with students fast, reliable, and intuitive."
       },
       "4": {
         "name": "David Miller",
-        "role": "CTO @ InnovateAI",
-        "content": "The linguistic reasoning capabilities of IRIS go beyond expectations. It's a true digital partner for every coder."
+        "role": "CTO @ InnovateTech",
+        "content": "Solid engineering instincts from infrastructure to frontend polish. BCT0902 is a dependable partner for modern web projects."
       },
       "5": {
         "name": "Elena Petrova",
         "role": "Product Manager",
-        "content": "I love the attention to every interface detail. IRIS is not just a tool; it's a digital masterpiece."
+        "content": "I appreciate the attention to small UX details and the snappy responsiveness of the web utilities built by BCT0902."
       },
       "6": {
         "name": "Kaito Tanaka",
         "role": "Full Stack Engineer",
-        "content": "From Backend logic to Frontend fluidity, IRIS demonstrates an extremely high level of polish. Very impressed!"
+        "content": "From the Link Shortener to modern static web apps, BCT0902's work demonstrates a high bar of craftsmanship."
       }
     }
   },
@@ -151,8 +151,17 @@
     },
     "m4": {
       "year": "2019",
-      "title": "University",
-      "desc": "Student at Lac Hong University. Where professional IT knowledge began to accumulate."
+      "title": "Lac Hong University (LHU)",
+      "desc": "Accumulated professional IT knowledge and proved capabilities through real-world projects and academic awards.",
+      "achievements": [
+        "Graduated with Honors in Information Technology",
+        "Top 4 EPIC 2023 Project \"Smart Inhaler\"",
+        "Special Prize at IT Talent Contest 2021",
+        "Brain Hematoma Detection using Deep Learning",
+        "Smart Fish Feeder IoT Project",
+        "Outstanding Youth Union Representative LHU 2021",
+        "Computer Donation Initiative - Supporting Students in Need 2021"
+      ]
     },
     "m5": {
       "year": "2023",
@@ -165,10 +174,6 @@
       "desc": "Led IT initiatives at Chinh Nam Bien Hoa for 1 year and 7 months. Currently independent and available for new challenges."
     }
   },
-  "blog": {
-    "title": "AI INSIGHTS",
-    "subtitle": "Exploring the frontiers of AI, Web Development, and Digital Creativity."
-  },
   "admin": {
     "dashboard": "DASHBOARD",
     "newsletters": "NEWSLETTERS",
@@ -176,7 +181,7 @@
   },
   "shortener": {
     "title": "LINK SHORTENER",
-    "subtitle": "Smart link shortening system for Iris Ecosystem",
+    "subtitle": "Smart link shortening system by BCT0902",
     "long_url_label": "LONG URL",
     "long_url_placeholder": "Paste your long URL here (https://...)",
     "custom_slug_label": "CUSTOM ALIAS (SLUG)",
@@ -206,7 +211,7 @@
     "download_qr": "DOWNLOAD QR",
     "download_high_res_qr": "DOWNLOAD HD QR",
     "sys_notification": "SYSTEM NOTICE",
-    "welcome_msg": "Welcome to BCT IRIS Link Shortener.",
+    "welcome_msg": "Welcome to BCT0902 Link Shortener.",
     "guest_rule": "Guest Account: Links expire automatically after 30 days.",
     "member_rule": "Member Account: Permanent storage, edit, and analytics control.",
     "login_cta": "Sign in for maximum control and analytics!",
@@ -246,7 +251,9 @@
     "subtitle": "Collection of software, applications, and hardware utilities",
     "loading": "LOADING SHOWCASE...",
     "empty": "No projects or utilities published yet.",
-    "view_details": "DETAILS"
+    "view_details": "DETAILS",
+    "error_load": "Unable to load showcase projects. Please try again.",
+    "error_timeout": "Loading showcase timed out (12s)."
   },
   "project": {
     "back": "BACK TO SHOWCASE",
@@ -274,6 +281,62 @@
     "back": "BACK TO INSIGHTS",
     "empty": "No insights found yet. Check back soon!",
     "read_more": "READ INSIGHT",
-    "loading": "Loading insight..."
+    "loading": "Loading insight...",
+    "error_load": "Unable to load insights. Please try again.",
+    "error_timeout": "Loading insights timed out (12s).",
+    "retry": "Retry"
+  },
+  "ui": {
+    "brand_name": "BCT0902",
+    "skip_to_content": "Skip to main content",
+    "menu_open": "Open navigation menu",
+    "menu_close": "Close navigation menu",
+    "switch_language": "Switch language",
+    "quiz": "Quiz",
+    "quiz_maker": "Quiz Maker",
+    "all_rights": "BCT0902 Studio",
+    "loading_module": "Loading module...",
+    "not_found_slug": "Short link not found or has expired.",
+    "redirecting": "Redirecting...",
+    "open_menu": "Menu"
+  },
+  "intro": {
+    "sad_face": ":(",
+    "headline": "Your portfolio ran into a problem.",
+    "subline": "Wrong code. Wrong design.",
+    "highlight": "But the handsome part is working perfectly.",
+    "progress": "{{percent}}% complete — collecting personality…",
+    "restarting": "Restarting as Bùi Công Tới…",
+    "more_info": "For more information about this issue, visit bct0902.top",
+    "stop_code_label": "Stop code:",
+    "stop_code_value": "TOO_HANDSOME_TO_DEBUG"
+  },
+  "quiz_intro": {
+    "badge": "QUIZ PLATFORM",
+    "title": "Create & Share Interactive Quizzes Fast",
+    "subtitle": "Import questions directly from Word (.docx), plain text, or build manually. Supports timers, instant grading, and shareable links.",
+    "feature_1": "Import from .docx or build manually",
+    "feature_2": "Share quizzes via custom links",
+    "feature_3": "Smooth on both mobile and desktop"
+  },
+  "seo": {
+    "home_title": "Bui Cong Toi | Portfolio & Tech",
+    "home_desc": "Personal website of Bui Cong Toi — showcasing software projects, tech insights, chronicles, and web utilities.",
+    "blog_title": "Tech Insights | BCT0902",
+    "blog_desc": "Articles on AI, Web Development, and Digital Creativity.",
+    "chronicles_title": "Personal Chronicles | BCT0902",
+    "chronicles_desc": "Timeline of education, projects, and professional milestones.",
+    "showcase_title": "Showcase & Utilities | BCT0902",
+    "showcase_desc": "Collection of software, web apps, and hardware utilities by BCT0902.",
+    "shortener_title": "Link Shortener & QR Generator | BCT0902",
+    "shortener_desc": "Fast URL shortener, QR code generator, and link management tool.",
+    "quiz_maker_title": "Online Quiz Maker | BCT0902",
+    "quiz_maker_desc": "Create interactive quizzes from Word documents or manually and share online.",
+    "quiz_player_title": "Interactive Quiz Player | BCT0902",
+    "quiz_player_desc": "Clean, fast online quiz player built for mobile and desktop.",
+    "login_title": "Sign In | BCT0902",
+    "login_desc": "Sign in to manage your short links, quizzes, and content.",
+    "admin_title": "Admin Dashboard | BCT0902",
+    "admin_desc": "BCT0902 content and system administration."
   }
 }

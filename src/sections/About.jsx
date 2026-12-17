@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 import { motion } from 'framer-motion';
 
 const CodeTypewriter = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
 
   const dynamicItems = useMemo(() => [
     `'${t('about.skills_wrong_code')}',`,
@@ -113,7 +113,7 @@ const CodeTypewriter = () => {
 };
 
 const BioTerminal = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
 
   const dynamicItems = useMemo(() => [
     `'${t('about.hobbies_music')}',`,
@@ -221,7 +221,7 @@ const BioTerminal = () => {
 };
 
 const About = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
 
   return (
     <section id="about" style={{ padding: '2rem 2rem 1.5rem', background: 'transparent' }}>

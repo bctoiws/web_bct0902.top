@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../../i18n/LocaleContext';
 import { Calendar, User, ArrowRight, Search, Tag } from 'lucide-react';
 import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { Link } from 'react-router-dom';
 
 const Blog = () => {
-  const { t, i18n } = useTranslation();
+  const { t, locale } = useLocale();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -67,10 +67,10 @@ const Blog = () => {
                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Tag size={14} /> {post.category || 'Tech'}</span>
                 </div>
                 <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', lineHeight: '1.3' }}>
-                  {i18n.language === 'en' && post.titleEn ? post.titleEn : post.title}
+                  {locale === 'en' && post.titleEn ? post.titleEn : post.title}
                 </h2>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '2rem', flex: 1 }}>
-                  {(i18n.language === 'en' && post.excerptEn) ? post.excerptEn : post.excerpt}
+                  {(locale === 'en' && post.excerptEn) ? post.excerptEn : post.excerpt}
                 </p>
                 <Link to={`/blog/${post.id}`} className="read-more-btn" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-main)', fontWeight: 600, fontSize: '0.9rem' }}>
                   {t('blog.read_more', 'READ INSIGHT')} <ArrowRight size={16} />

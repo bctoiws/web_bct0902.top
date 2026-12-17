@@ -8,24 +8,23 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import * as OTPAuth from 'otpauth';
 import { QRCodeCanvas } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
-import { useTranslation } from 'react-i18next';
+import { useLocale } from '../i18n/LocaleContext';
 
 const Login = () => {
-  const { t } = useTranslation();
+  const { t } = useLocale();
   const navigate = useNavigate();
   const { loginAsAdminLocal } = useAuth();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showAdblockModal, setShowAdblockModal] = useState(false);
   
-  // Custom Autofill CSS override injected locally to prevent white background
   const autofillFix = `
     input:-webkit-autofill,
     input:-webkit-autofill:hover, 
     input:-webkit-autofill:focus, 
     input:-webkit-autofill:active{
-        -webkit-box-shadow: 0 0 0 30px #1e1e24 inset !important;
-        -webkit-text-fill-color: white !important;
+        -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+        -webkit-text-fill-color: #0f172a !important;
         transition: background-color 5000s ease-in-out 0s;
     }
   `;
@@ -270,20 +269,18 @@ const Login = () => {
 
   return (
     <div style={{ 
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '2rem', position: 'relative', overflow: 'hidden',
-      background: 'radial-gradient(circle at center, #111 0%, #050505 100%)'
+      minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: '1.5rem', position: 'relative', overflow: 'hidden',
+      background: 'var(--bg-primary)'
     }}>
       <style dangerouslySetInnerHTML={{ __html: autofillFix }} />
-      <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '400px', height: '400px', background: 'var(--accent-glow)', filter: 'blur(100px)', opacity: 0.15, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '400px', height: '400px', background: 'var(--accent-secondary)', filter: 'blur(100px)', opacity: 0.1, pointerEvents: 'none' }} />
 
       <motion.div 
         layout
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="glass-panel"
-        style={{ width: '100%', maxWidth: '450px', padding: '3rem 2.5rem', position: 'relative', background: 'rgba(10, 10, 12, 0.82)', border: '1px solid rgba(255, 255, 255, 0.15)', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)' }}
+        className="bento-card"
+        style={{ width: '100%', maxWidth: '450px', padding: '2.25rem 2rem', position: 'relative', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-md)' }}
       >
         <AnimatePresence mode="wait">
           {step === 'auth' && (
