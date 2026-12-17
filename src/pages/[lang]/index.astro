@@ -1,207 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BsodIntro from '../../components/home/BsodIntro.astro';
+import OriginalAppPage from '../../components/islands/OriginalAppPage';
 import { SUPPORTED_LOCALES, resolveLocale } from '../../i18n/config';
-import { getLocalizedPath, t } from '../../i18n/utils';
+import { t } from '../../i18n/utils';
 
 export function getStaticPaths() {
   return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
 }
 
 const locale = resolveLocale(Astro.params.lang);
-
-const trustedApps = [
-  { name: 'Linux', icon: '/Linux.svg' },
-  { name: 'Brave', icon: '/brave.svg' },
-  { name: 'OBS Studio', icon: '/obs.svg' },
-  { name: 'VMware', icon: '/vmware.svg' },
-  { name: 'Canva', icon: '/Canva.svg' },
-];
-
-const testimonials = ['1', '2', '3', '4', '5', '6'] as const;
 ---
 
 <BaseLayout
   locale={locale}
   title={t(locale, 'seo.home_title')}
   description={t(locale, 'seo.home_desc')}
+  hideChrome={true}
 >
   <BsodIntro locale={locale} />
-
-  <!-- Hero Section (Light Editorial) -->
-  <section class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 md:pt-16 md:pb-16">
-    <div class="bento-card overflow-hidden p-6 sm:p-10 md:p-12">
-      <div class="grid items-center gap-8 md:grid-cols-12">
-        <div class="md:col-span-8">
-          <span
-            data-hero-stagger="1"
-            class="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 font-[var(--font-mono)] text-xs font-semibold text-[var(--accent-primary)]"
-          >
-            {t(locale, 'hero.greeting')}
-          </span>
-          <h1
-            data-hero-stagger="2"
-            class="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl"
-          >
-            {t(locale, 'hero.title')}
-          </h1>
-          <p
-            data-hero-stagger="3"
-            class="mt-4 max-w-2xl text-base text-[var(--text-secondary)] sm:text-lg"
-          >
-            {t(locale, 'hero.subtitle')}
-          </p>
-
-          <div
-            data-hero-stagger="4"
-            class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <a href={getLocalizedPath(locale, '/showcase')} class="btn-accent">
-              {t(locale, 'hero.cta_projects')}
-            </a>
-            <a href={getLocalizedPath(locale, '/blog')} class="btn-ghost">
-              {t(locale, 'nav.blog')}
-            </a>
-            <a href={getLocalizedPath(locale, '/chronicles')} class="btn-ghost">
-              {t(locale, 'nav.chronicles')}
-            </a>
-          </div>
-        </div>
-
-        <div data-hero-stagger="3" class="flex justify-center md:col-span-4 md:justify-end">
-          <div class="relative flex h-44 w-44 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-6 sm:h-52 sm:w-52">
-            <img
-              src="/logobct.png"
-              alt={t(locale, 'hero.title')}
-              class="h-full w-full object-contain"
-              width="160"
-              height="160"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bento Grid: About & Skills -->
-  <section class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-    <div class="grid gap-6 md:grid-cols-12">
-      <!-- About Card -->
-      <div class="bento-card p-6 sm:p-8 md:col-span-7">
-        <h2 class="font-[var(--font-mono)] text-xl font-bold text-[var(--accent-primary)] sm:text-2xl">
-          {t(locale, 'about.title')}
-        </h2>
-        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
-          <div class="rounded-xl bg-[var(--bg-subtle)] p-4">
-            <dt class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              {t(locale, 'about.hometown_label')}
-            </dt>
-            <dd class="mt-1 font-medium text-[var(--text-primary)]">
-              {t(locale, 'about.hometown_value')}
-            </dd>
-          </div>
-          <div class="rounded-xl bg-[var(--bg-subtle)] p-4">
-            <dt class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              {t(locale, 'about.residence_label')}
-            </dt>
-            <dd class="mt-1 font-medium text-[var(--text-primary)]">
-              {t(locale, 'about.residence_value')}
-            </dd>
-          </div>
-          <div class="rounded-xl bg-[var(--bg-subtle)] p-4">
-            <dt class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              {t(locale, 'about.major_label')}
-            </dt>
-            <dd class="mt-1 font-medium text-[var(--text-primary)]">
-              {t(locale, 'about.major_value')}
-            </dd>
-          </div>
-          <div class="rounded-xl bg-[var(--bg-subtle)] p-4">
-            <dt class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              {t(locale, 'about.hobbies_label')}
-            </dt>
-            <dd class="mt-1 font-medium text-[var(--text-primary)]">
-              {t(locale, 'about.hobbies_music')}, {t(locale, 'about.hobbies_walking')}, {t(locale, 'about.hobbies_apples')}
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <!-- Skills & Utilities Card -->
-      <div class="bento-card flex flex-col justify-between p-6 sm:p-8 md:col-span-5">
-        <div>
-          <h2 class="font-[var(--font-mono)] text-xl font-bold text-[var(--accent-primary)] sm:text-2xl">
-            {t(locale, 'skills.title')}
-          </h2>
-          <div class="mt-6 flex flex-col gap-3">
-            <div class="rounded-xl border border-[var(--border-subtle)] p-3.5">
-              <span class="text-sm font-semibold text-[var(--text-primary)]">{t(locale, 'skills.frontend')}</span>
-            </div>
-            <div class="rounded-xl border border-[var(--border-subtle)] p-3.5">
-              <span class="text-sm font-semibold text-[var(--text-primary)]">{t(locale, 'skills.backend')}</span>
-            </div>
-            <div class="rounded-xl border border-[var(--border-subtle)] p-3.5">
-              <span class="text-sm font-semibold text-[var(--text-primary)]">{t(locale, 'skills.tools')}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 flex flex-wrap gap-2">
-          <a href={getLocalizedPath(locale, '/shortener')} class="btn-ghost text-sm">
-            {t(locale, 'nav.shortener')}
-          </a>
-          <a href={getLocalizedPath(locale, '/quiz-maker')} class="btn-ghost text-sm">
-            {t(locale, 'ui.quiz_maker')}
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Trusted Apps -->
-  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <div class="bento-card p-6 sm:p-8">
-      <h2 class="text-center text-lg font-bold text-[var(--text-primary)] sm:text-xl">
-        {t(locale, 'trusted.title')}
-      </h2>
-      <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-        {trustedApps.map((app) => (
-          <div class="flex flex-col items-center justify-center gap-2 rounded-xl bg-[var(--bg-subtle)] p-4">
-            <img src={app.icon} alt={app.name} class="h-10 w-10 object-contain" width="40" height="40" loading="lazy" />
-            <span class="text-xs font-medium text-[var(--text-secondary)]">{app.name}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <div class="mb-6">
-      <h2 class="font-[var(--font-mono)] text-xl font-bold text-[var(--accent-primary)] sm:text-2xl">
-        {t(locale, 'testimonials.title')}
-      </h2>
-      <p class="mt-1 text-sm text-[var(--text-muted)]">
-        {t(locale, 'testimonials.subtitle')}
-      </p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {testimonials.map((id) => (
-        <article class="bento-card flex flex-col justify-between p-5">
-          <p class="text-sm text-[var(--text-secondary)]">
-            “{t(locale, `testimonials.list.${id}.content`)}”
-          </p>
-          <div class="mt-4 border-t border-[var(--border-subtle)] pt-3">
-            <div class="text-sm font-semibold text-[var(--text-primary)]">
-              {t(locale, `testimonials.list.${id}.name`)}
-            </div>
-            <div class="text-xs text-[var(--text-muted)]">
-              {t(locale, `testimonials.list.${id}.role`)}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <OriginalAppPage client:only="react" locale={locale} />
 </BaseLayout>

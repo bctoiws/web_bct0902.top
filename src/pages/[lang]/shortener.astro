@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import LegacyToolIsland from '../../components/islands/LegacyToolIsland';
+import OriginalAppPage from '../../components/islands/OriginalAppPage';
 import { SUPPORTED_LOCALES, resolveLocale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
 
@@ -15,8 +15,7 @@ const locale = resolveLocale(Astro.params.lang);
   locale={locale}
   title={t(locale, 'seo.shortener_title')}
   description={t(locale, 'seo.shortener_desc')}
+  hideChrome={true}
 >
-  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <LegacyToolIsland client:only="react" locale={locale} tool="shortener" />
-  </section>
+  <OriginalAppPage client:only="react" locale={locale} />
 </BaseLayout>

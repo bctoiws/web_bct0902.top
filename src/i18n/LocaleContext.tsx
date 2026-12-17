@@ -38,6 +38,14 @@ export function LocaleProvider({ locale = DEFAULT_LOCALE, children }: LocaleProv
   const setLocale = useCallback((next: Locale) => {
     if (isValidLocale(next)) {
       setCurrentLocale(next);
+      if (typeof window !== 'undefined') {
+        document.documentElement.lang = next;
+        const match = window.location.pathname.match(/^\/(vi|en)(\/.*)?$/);
+        if (match) {
+          const rest = match[2] || '/';
+          window.location.assign(`/${next}${rest === '/' ? '/' : rest}${window.location.search}${window.location.hash}`);
+        }
+      }
     }
   }, []);
 

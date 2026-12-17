@@ -10,16 +10,46 @@ const Blog = () => {
   const { t, locale } = useLocale();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorKey, setErrorKey] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let settled = false;
+    setLoading(true);
+    setErrorKey(null);
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        setErrorKey('blog.error_timeout');
+        setLoading(false);
+      }
+    }, 12000);
+
     const q = query(collection(db, 'blog_posts'), where('published', '==', true), orderBy('timestamp', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setPosts(postsData);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        const postsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setPosts(postsData);
+        setLoading(false);
+      },
+      () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        setErrorKey('blog.error_load');
+        setLoading(false);
+      }
+    );
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [attempt]);
 
   return (
     <div className="blog-container" style={{ paddingTop: '100px', minHeight: '100vh', background: 'var(--bg-primary)' }}>
@@ -40,7 +70,17 @@ const Blog = () => {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '2.5rem' }}>
           {loading ? (
-            <p>{t('blog.loading', 'Loading posts...')}</p>
+            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem' }}>
+              <div style={{ width: '36px', height: '36px', margin: '0 auto 1rem', borderRadius: '50%', border: '3px solid var(--bg-glass-border)', borderTopColor: 'var(--accent-main)', animation: 'spin 0.8s linear infinite' }} />
+              <p style={{ color: 'var(--text-secondary)' }}>{t('blog.loading')}</p>
+            </div>
+          ) : errorKey ? (
+            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem' }} role="alert">
+              <p style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{t(errorKey)}</p>
+              <button type="button" onClick={() => setAttempt(n => n + 1)} className="btn-primary">
+                {t('blog.retry')}
+              </button>
+            </div>
           ) : posts.length === 0 ? (
             <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '4rem', opacity: 0.5 }}>
                <Search size={48} style={{ marginBottom: '1rem' }} />

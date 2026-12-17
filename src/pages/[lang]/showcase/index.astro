@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ShowcaseFeed from '../../../components/islands/ShowcaseFeed';
+import OriginalAppPage from '../../../components/islands/OriginalAppPage';
 import { SUPPORTED_LOCALES, resolveLocale } from '../../../i18n/config';
 import { t } from '../../../i18n/utils';
 
@@ -15,17 +15,7 @@ const locale = resolveLocale(Astro.params.lang);
   locale={locale}
   title={t(locale, 'seo.showcase_title')}
   description={t(locale, 'seo.showcase_desc')}
+  hideChrome={true}
 >
-  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
-    <header class="mb-8">
-      <h1 class="font-[var(--font-mono)] text-2xl font-extrabold text-[var(--accent-primary)] sm:text-4xl">
-        {t(locale, 'showcase.title')}
-      </h1>
-      <p class="mt-2 text-base text-[var(--text-secondary)]">
-        {t(locale, 'showcase.subtitle')}
-      </p>
-    </header>
-
-    <ShowcaseFeed client:load locale={locale} />
-  </section>
+  <OriginalAppPage client:only="react" locale={locale} />
 </BaseLayout>

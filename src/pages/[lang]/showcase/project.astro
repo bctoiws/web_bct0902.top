@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ProjectDetailView from '../../../components/islands/ProjectDetailView';
+import OriginalAppPage from '../../../components/islands/OriginalAppPage';
 import { SUPPORTED_LOCALES, resolveLocale } from '../../../i18n/config';
 import { t } from '../../../i18n/utils';
 
@@ -15,8 +15,7 @@ const locale = resolveLocale(Astro.params.lang);
   locale={locale}
   title={t(locale, 'seo.showcase_title')}
   description={t(locale, 'seo.showcase_desc')}
+  hideChrome={true}
 >
-  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
-    <ProjectDetailView client:load locale={locale} />
-  </section>
+  <OriginalAppPage client:only="react" locale={locale} />
 </BaseLayout>
