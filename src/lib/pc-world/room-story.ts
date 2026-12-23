@@ -1,39 +1,40 @@
 export interface StoryBeat {
-  id: 'overview' | 'coder_wall' | 'portrait_wall' | 'tech_wall';
+  id: 'overview' | 'coder_wall' | 'tech_wall' | 'portrait_wall';
   stop: number;
   cameraPos: { x: number; y: number; z: number };
   mobileCameraPos: { x: number; y: number; z: number };
   lookAt: { x: number; y: number; z: number };
 }
 
+// Clockwise circular tour: Front (-X) -> Right (-Z) -> Back (+X) -> Left (+Z)
 export const STORY_BEATS: readonly StoryBeat[] = [
   {
     id: 'overview',
     stop: 0.0,
     cameraPos: { x: 6.55, y: 2.08, z: 0.0 },
-    mobileCameraPos: { x: 6.95, y: 2.25, z: 0.0 },
+    mobileCameraPos: { x: 7.2, y: 2.22, z: 0.0 },
     lookAt: { x: 0.4, y: 1.85, z: 0.0 },
   },
   {
     id: 'coder_wall',
     stop: 1 / 3,
     cameraPos: { x: 3.85, y: 2.22, z: -0.45 },
-    mobileCameraPos: { x: 3.85, y: 2.22, z: 0.35 },
+    mobileCameraPos: { x: 3.85, y: 2.22, z: 0.85 },
     lookAt: { x: 3.85, y: 2.22, z: -3.41 },
   },
   {
-    id: 'portrait_wall',
+    id: 'tech_wall',
     stop: 2 / 3,
-    cameraPos: { x: 4.115, y: 2.05, z: 0.15 },
-    mobileCameraPos: { x: 4.115, y: 2.05, z: -0.85 },
-    lookAt: { x: 4.115, y: 2.085, z: 3.45 },
+    cameraPos: { x: 2.55, y: 2.08, z: 0.0 },
+    mobileCameraPos: { x: 1.75, y: 2.08, z: 0.0 },
+    lookAt: { x: 7.42, y: 2.08, z: 0.0 },
   },
   {
-    id: 'tech_wall',
+    id: 'portrait_wall',
     stop: 1.0,
-    cameraPos: { x: 2.55, y: 2.08, z: 0.0 },
-    mobileCameraPos: { x: 2.05, y: 2.08, z: 0.0 },
-    lookAt: { x: 7.42, y: 2.08, z: 0.0 },
+    cameraPos: { x: 4.115, y: 2.05, z: 0.15 },
+    mobileCameraPos: { x: 4.115, y: 2.05, z: -1.25 },
+    lookAt: { x: 4.115, y: 2.085, z: 3.45 },
   },
 ] as const;
 
@@ -53,7 +54,7 @@ export function sampleEntranceCamera(introT: number, isMobile: boolean) {
     x: lerp(7.46, endCam.x, ease),
     y: lerp(2.58, endCam.y, ease),
     z: lerp(0.0, endCam.z, ease),
-    fov: lerp(isMobile ? 70 : 62, isMobile ? 58 : 46, ease),
+    fov: lerp(isMobile ? 74 : 62, isMobile ? 64 : 46, ease),
   };
 }
 
@@ -68,49 +69,49 @@ export function sampleStoryCamera(progress: number, isMobile: boolean) {
   const camA = isMobile ? a.mobileCameraPos : a.cameraPos;
   const camB = isMobile ? b.mobileCameraPos : b.cameraPos;
 
-  // Sweep camera position & lookAt along a natural room-center arc
+  // Sweep camera position & lookAt clockwise around the room center
   const pos =
     seg === 0
       ? {
           x: lerp(camA.x, camB.x, localT),
           y: lerp(camA.y, camB.y, localT),
-          z: quadBezier(camA.z, -0.15, camB.z, localT),
+          z: quadBezier(camA.z, 0.3, camB.z, localT),
         }
       : seg === 1
         ? {
-            x: quadBezier(camA.x, 4.65, camB.x, localT),
-            y: lerp(camA.y, camB.y, localT),
-            z: lerp(camA.z, camB.z, localT),
-          }
-        : {
-            x: quadBezier(camA.x, 2.9, camB.x, localT),
+            x: quadBezier(camA.x, 2.8, camB.x, localT),
             y: lerp(camA.y, camB.y, localT),
             z: quadBezier(camA.z, 0.4, camB.z, localT),
+          }
+        : {
+            x: quadBezier(camA.x, 2.8, camB.x, localT),
+            y: lerp(camA.y, camB.y, localT),
+            z: quadBezier(camA.z, -0.4, camB.z, localT),
           };
 
   const lookAt =
     seg === 0
       ? {
-          x: quadBezier(a.lookAt.x, 1.2, b.lookAt.x, localT),
+          x: quadBezier(a.lookAt.x, 0.6, b.lookAt.x, localT),
           y: lerp(a.lookAt.y, b.lookAt.y, localT),
-          z: quadBezier(a.lookAt.z, -2.4, b.lookAt.z, localT),
+          z: quadBezier(a.lookAt.z, -2.8, b.lookAt.z, localT),
         }
       : seg === 1
         ? {
-            x: quadBezier(a.lookAt.x, 0.35, b.lookAt.x, localT),
+            x: quadBezier(a.lookAt.x, 7.0, b.lookAt.x, localT),
             y: lerp(a.lookAt.y, b.lookAt.y, localT),
-            z: quadBezier(a.lookAt.z, 0.0, b.lookAt.z, localT),
+            z: quadBezier(a.lookAt.z, -2.8, b.lookAt.z, localT),
           }
         : {
-            x: quadBezier(a.lookAt.x, 5.8, b.lookAt.x, localT),
+            x: quadBezier(a.lookAt.x, 7.0, b.lookAt.x, localT),
             y: lerp(a.lookAt.y, b.lookAt.y, localT),
-            z: quadBezier(a.lookAt.z, 2.2, b.lookAt.z, localT),
+            z: quadBezier(a.lookAt.z, 2.8, b.lookAt.z, localT),
           };
 
   return {
     pos,
     lookAt,
     activeBeatIndex: Math.min(STORY_BEATS.length - 1, Math.round(p * segCount)),
-    portraitReveal: Math.max(0, Math.min(1, (p - 0.42) / 0.24)),
+    portraitReveal: Math.max(0, Math.min(1, (p - 0.72) / 0.24)),
   };
 }

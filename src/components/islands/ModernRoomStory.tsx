@@ -696,7 +696,7 @@ export default function ModernRoomStory({ locale }: Props) {
 
     const startState = sampleStoryCamera(0, isMobile);
     const camera = new THREE.PerspectiveCamera(
-      isMobile ? 58 : 46,
+      isMobile ? 64 : 46,
       host.clientWidth / Math.max(host.clientHeight, 1),
       0.1,
       50,
@@ -1633,9 +1633,52 @@ export default function ModernRoomStory({ locale }: Props) {
     };
 
     host.style.cursor = 'grab';
-    host.style.touchAction = 'pan-y';
+    host.style.touchAction = 'none';
     host.style.userSelect = 'none';
     host.style.webkitUserSelect = 'none';
+
+    let touchScrollActive = false;
+    let touchLastY = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 0;
+
+    const getTouchDist = (t: TouchList) =>
+      Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (modalOpenRef.current || isInteractiveTarget(e.target)) return;
+      if (e.touches.length === 2) {
+        touchScrollActive = false;
+        pinchStartDist = getTouchDist(e.touches);
+        pinchStartZoom = targetZoom;
+      } else if (e.touches.length === 1) {
+        touchScrollActive = true;
+        touchLastY = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (modalOpenRef.current) return;
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = getTouchDist(e.touches);
+        targetZoom = Math.max(-3.2, Math.min(4.2, pinchStartZoom + (dist - pinchStartDist) * 0.012));
+      } else if (e.touches.length === 1 && touchScrollActive) {
+        e.preventDefault();
+        const y = e.touches[0].clientY;
+        const dy = touchLastY - y;
+        touchLastY = y;
+        // Swipe up/down drives circular room tour 0 -> 1 smoothly
+        targetProgress = Math.max(0, Math.min(1, targetProgress + dy * 0.0014));
+        targetYaw = 0;
+        targetPitch = 0;
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+      if (e.touches.length === 0) touchScrollActive = false;
+    };
 
     const isInteractiveTarget = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return false;
@@ -1647,6 +1690,12 @@ export default function ModernRoomStory({ locale }: Props) {
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        pointerDownClientX = e.clientX;
+        pointerDownClientY = e.clientY;
+        isDragging = true;
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
       if (e.button === 1) {
         e.preventDefault();
@@ -1699,7 +1748,7 @@ export default function ModernRoomStory({ locale }: Props) {
         targetPan.z = Math.max(-2.8, Math.min(2.8, targetPan.z));
         return;
       }
-      if (!isDragging) {
+      if (!isDragging || e.pointerType === 'touch') {
         const curtainHit = !isInteractiveTarget(e.target) ? hitTestCurtain(e.clientX, e.clientY, true) : null;
         const albumHit = !isInteractiveTarget(e.target) && hitTestAlbum(e.clientX, e.clientY);
         const remoteHit = !isInteractiveTarget(e.target) && hitTestRemote(e.clientX, e.clientY);
@@ -1822,6 +1871,9 @@ export default function ModernRoomStory({ locale }: Props) {
 
     host.addEventListener('dragstart', onDragStart);
     host.addEventListener('pointerdown', onPointerDown);
+    host.addEventListener('touchstart', onTouchStart, { passive: true });
+    host.addEventListener('touchmove', onTouchMove, { passive: false });
+    host.addEventListener('touchend', onTouchEnd, { passive: true });
     host.addEventListener('wheel', onWheelZoom, { passive: false });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp);
@@ -2002,7 +2054,7 @@ export default function ModernRoomStory({ locale }: Props) {
           camera.updateProjectionMatrix();
         }
       } else {
-        const targetFov = mobileNow ? 58 : 46;
+        const targetFov = mobileNow ? 64 : 46;
         if (Math.abs(camera.fov - targetFov) > 0.05) {
           camera.fov = targetFov;
           camera.updateProjectionMatrix();
@@ -2063,6 +2115,9 @@ export default function ModernRoomStory({ locale }: Props) {
       window.cancelAnimationFrame(raf);
       host.removeEventListener('dragstart', onDragStart);
       host.removeEventListener('pointerdown', onPointerDown);
+      host.removeEventListener('touchstart', onTouchStart);
+      host.removeEventListener('touchmove', onTouchMove);
+      host.removeEventListener('touchend', onTouchEnd);
       host.removeEventListener('wheel', onWheelZoom);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -2257,8 +2312,11 @@ export default function ModernRoomStory({ locale }: Props) {
 
             <span className="text-white/40">·</span>
 
-            <span className="text-[11px] font-medium tracking-wide text-white/85">
+            <span className="hidden text-[11px] font-medium tracking-wide text-white/85 sm:inline">
               ↓ {t(locale, 'pc_world.story.scroll_hint')}
+            </span>
+            <span className="text-[11px] font-medium tracking-wide text-white/85 sm:hidden">
+              ↓ {t(locale, 'pc_world.story.mobile_scroll_hint')}
             </span>
           </div>
         </div>

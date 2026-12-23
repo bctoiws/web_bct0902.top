@@ -416,6 +416,7 @@
     "story": {
       "loading": "Đang tải căn phòng 3D...",
       "scroll_hint": "Kéo chuột xoay 360° · Cuộn để phóng to/thu nhỏ",
+      "mobile_scroll_hint": "Vuốt lên/xuống để đi vòng quanh · Chụm 2 ngón zoom",
       "lights_on": "Đèn: Bật",
       "lights_off": "Đèn: Tắt",
       "ceiling_label": "Đèn trần",

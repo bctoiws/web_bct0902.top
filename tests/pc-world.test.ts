@@ -13,7 +13,7 @@ describe('3D room story beats & i18n coverage', () => {
       }
     }
     expect(sampleStoryCamera(0, false).portraitReveal).toBe(0);
-    expect(sampleStoryCamera(2 / 3, false).portraitReveal).toBe(1);
+    expect(sampleStoryCamera(1, false).portraitReveal).toBe(1);
     expect(sampleStoryCamera(1 / 3, true).activeBeatIndex).toBe(1);
     expect(sampleStoryCamera(1, false).activeBeatIndex).toBe(3);
   });

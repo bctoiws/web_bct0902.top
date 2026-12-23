@@ -416,6 +416,7 @@
     "story": {
       "loading": "Loading 3D room...",
       "scroll_hint": "Drag to rotate 360° · Scroll to zoom",
+      "mobile_scroll_hint": "Swipe up/down to tour · Pinch to zoom",
       "lights_on": "Lights: On",
       "lights_off": "Lights: Off",
       "ceiling_label": "Ceiling",
