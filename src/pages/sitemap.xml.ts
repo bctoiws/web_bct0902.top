@@ -5,11 +5,6 @@ const SITE_URL = 'https://bct0902.top';
 
 const PUBLIC_PATHS = [
   '/',
-  '/blog/',
-  '/chronicles/',
-  '/showcase/',
-  '/shortener/',
-  '/quiz-maker/',
 ];
 
 export const GET: APIRoute = () => {

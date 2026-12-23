@@ -210,10 +210,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         text-transform: uppercase;
     }
 
-    .quiz-maker-wrapper {
-        padding-bottom: 90px !important;
-    }
-
     #chronicles {
         padding-bottom: 90px !important;
     }

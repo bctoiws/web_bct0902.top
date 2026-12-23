@@ -24,26 +24,14 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="flex flex-col gap-2 text-sm">
-        <span class="font-semibold text-[var(--text-primary)]">{t(locale, 'nav.utilities')}</span>
-        <a href={getLocalizedPath(locale, '/showcase')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
-          {t(locale, 'nav.showcase')}
-        </a>
-        <a href={getLocalizedPath(locale, '/blog')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
-          {t(locale, 'nav.blog')}
-        </a>
-        <a href={getLocalizedPath(locale, '/shortener')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
-          {t(locale, 'nav.shortener')}
-        </a>
-        <a href={getLocalizedPath(locale, '/quiz-maker')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
-          {t(locale, 'ui.quiz_maker')}
+        <span class="font-semibold text-[var(--text-primary)]">{t(locale, 'nav.home')}</span>
+        <a href={getLocalizedPath(locale, '/')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
+          {t(locale, 'nav.home')}
         </a>
       </div>
 
       <div class="flex flex-col gap-2 text-sm">
         <span class="font-semibold text-[var(--text-primary)]">{t(locale, 'nav.admin')}</span>
-        <a href={getLocalizedPath(locale, '/chronicles')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
-          {t(locale, 'nav.chronicles')}
-        </a>
         <a href={getLocalizedPath(locale, '/admin')} class="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
           {t(locale, 'nav.admin')}
         </a>

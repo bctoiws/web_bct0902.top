@@ -13,7 +13,6 @@
     "logout": "Đăng xuất",
     "blog": "Bài viết",
     "chronicles": "Hành trình",
-    "shortener": "Rút gọn link",
     "back_home": "QUAY LẠI TRANG CHỦ",
     "showcase": "Tiện ích"
   },
@@ -132,6 +131,9 @@
     }
   },
   "chronicles": {
+    "album_label": "ALBUM KỶ NIỆM",
+    "album_hint": "Hành trình · Bấm để mở Album",
+    "close_album": "Đóng Album",
     "title": "< Hành_Trình_Cá_Nhân />",
     "subtitle": "Trình tự thời gian về sự trưởng thành và phát triển chuyên môn.",
     "m1": {
@@ -179,60 +181,52 @@
     "newsletters": "BẢN TIN",
     "analytics": "THỐNG KÊ"
   },
-  "shortener": {
-    "title": "RÚT GỌN LIÊN KẾT",
-    "subtitle": "Hệ thống rút gọn liên kết thông minh của BCT0902",
-    "long_url_label": "ĐƯỜNG DẪN GỐC (LONG URL)",
-    "long_url_placeholder": "Dán link dài tại đây (https://...)",
-    "custom_slug_label": "MÃ ĐỊNH DANH TÙY CHỈNH (SLUG)",
-    "custom_slug_placeholder": "ví dụ: vietnam (tùy chọn)",
-    "btn_shorten": "RÚT GỌN NGAY",
-    "hint": "Để trống để hệ thống tự tạo mã ngẫu nhiên.",
-    "manage_title": "QUẢN LÝ LIÊN KẾT",
-    "login_prompt": "Hãy đăng nhập để quản lý và lưu trữ liên kết vĩnh viễn.",
-    "btn_login_now": "ĐĂNG NHẬP NGAY",
-    "loading": "Đang tải dữ liệu...",
-    "empty": "Chưa có liên kết nào được tạo.",
-    "status": "Trạng thái:",
-    "status_expired": "Hết hạn",
-    "status_perm": "Vĩnh viễn",
-    "owner": "Người tạo:",
-    "result_title": "KẾT QUẢ RÚT GỌN",
-    "notice_title": "THÔNG BÁO HỆ THỐNG",
-    "notice_highlight": "Hãy đăng nhập để có quyền kiểm soát tối đa!",
-    "edit_title": "CHỈNH SỬA LIÊN KẾT",
-    "btn_cancel": "HỦY",
-    "btn_save": "LƯU THAY ĐỔI",
-    "qr_title": "MÃ QR CHI TIẾT",
-    "btn_download_qr": "TẢI MÃ QR",
-    "err_enter_url": "Vui lòng nhập đường dẫn gốc cần rút gọn.",
-    "copied": "ĐÃ SAO CHÉP",
-    "copy_link": "SAO CHÉP LINK",
-    "download_qr": "TẢI QR",
-    "download_high_res_qr": "TẢI QR CHẤT LƯỢNG CAO",
-    "sys_notification": "THÔNG BÁO HỆ THỐNG",
-    "welcome_msg": "Chào mừng bạn đến với trình rút gọn liên kết BCT0902.",
-    "guest_rule": "Tài khoản khách: Liên kết sẽ tự động hết hạn sau 30 ngày.",
-    "member_rule": "Tài khoản thành viên: Lưu trữ vĩnh viễn và có quyền quản lý, chỉnh sửa liên kết.",
-    "login_cta": "Hãy đăng nhập để có quyền kiểm soát tối đa!",
-    "btn_understood": "TÔI ĐÃ HIỂU",
-    "original_url": "ĐƯỜNG DẪN GỐC",
-    "slug_label": "MÃ ĐỊNH DANH (SLUG)",
-    "slug_warning": "* Thay đổi slug sẽ làm link cũ không hoạt động.",
-    "cancel": "HỦY",
-    "save_changes": "LƯU THAY ĐỔI",
-    "qr_details": "MÃ QR CHI TIẾT"
-  },
   "login": {
-    "title_login": "VUI LÒNG ĐĂNG NHẬP ĐỂ TIẾP TỤC",
-    "title_register": "ĐIỀN THÔNG TIN ĐỂ TẠO CẤP PHÉP MỚI",
+    "badge_portal": "CỔNG TRUY CẬP HỆ THỐNG",
+    "title_login": "Vui lòng đăng nhập để tiếp tục",
+    "title_register": "Điền thông tin để tạo tài khoản mới",
+    "email_placeholder": "Địa chỉ Email",
+    "email_register_placeholder": "Địa chỉ Email hợp lệ",
+    "password_placeholder": "Mật khẩu",
+    "confirm_password": "Xác nhận mật khẩu",
+    "first_name": "Tên",
+    "last_name": "Họ",
+    "username": "Tên người dùng",
     "remember_me": "Ghi nhớ đăng nhập",
-    "back_to_login": "Đã có hồ sơ? Quay lại ĐĂNG NHẬP",
-    "enter_6_digits": "Nhập mã 6 chữ số từ điện thoại của bạn",
-    "scan_qr": "Quét mã QR bằng App Google Authenticator",
-    "err_wrong_pass": "Sai mật khẩu hoặc tên đăng nhập.",
-    "msg_profile_success": "Tạo hồ sơ thành công! Mời bạn tiếp tục sử dụng hệ thống.",
-    "err_email_exists": "Tài khoản Email này đã tồn tại. Quên mật khẩu?"
+    "forgot_password": "Quên mật khẩu?",
+    "btn_login": "Đăng nhập",
+    "btn_register": "Tạo tài khoản",
+    "loading": "Đang xử lý...",
+    "go_to_register": "Tạo tài khoản mới",
+    "back_to_login": "Đã có tài khoản? Quay lại Đăng nhập",
+    "or_social": "HOẶC TIẾP TỤC VỚI",
+    "two_fa_title": "Xác thực hai lớp (2FA)",
+    "two_fa_btn": "Xác nhận & Tiếp tục",
+    "enter_6_digits": "Nhập mã 6 chữ số từ ứng dụng xác thực",
+    "scan_qr": "Quét mã QR bằng ứng dụng Google Authenticator",
+    "back": "Quay lại",
+    "back_home": "Về trang chủ",
+    "status_label": "PHIÊN",
+    "mode_login": "ĐĂNG NHẬP",
+    "mode_register": "ĐĂNG KÝ",
+    "adblock_title": "Kết nối bị chặn",
+    "adblock_desc": "Trình chặn quảng cáo hoặc lá chắn trình duyệt đang chặn kết nối tới cơ sở dữ liệu. Vui lòng tắt chặn cho tên miền này hoặc tải lại trang.",
+    "reload_page": "Tải lại trang",
+    "err_wrong_pass": "Sai email/tên đăng nhập hoặc mật khẩu.",
+    "msg_profile_success": "Tạo tài khoản thành công! Chào mừng bạn đến với BCT0902.",
+    "err_email_exists": "Email này đã tồn tại (có thể bạn đã đăng nhập bằng Google trước đó). Quên mật khẩu?",
+    "err_invalid_email_reset": "Vui lòng nhập địa chỉ email hợp lệ để đặt lại mật khẩu.",
+    "msg_reset_sent": "Đã gửi liên kết đặt lại mật khẩu! Vui lòng kiểm tra hộp thư.",
+    "err_user_not_found": "Email này chưa được đăng ký trong hệ thống.",
+    "err_invalid_email": "Định dạng email không hợp lệ.",
+    "err_fill_info": "Vui lòng điền đầy đủ thông tin cá nhân.",
+    "err_pass_mismatch": "Mật khẩu xác nhận không khớp.",
+    "err_weak_pass": "Mật khẩu yếu. Vui lòng sử dụng ít nhất 6 ký tự.",
+    "err_invalid_2fa": "Mã xác thực 2FA không hợp lệ. Vui lòng kiểm tra lại.",
+    "err_timeout": "Quá thời gian kết nối cơ sở dữ liệu (5 giây).",
+    "err_offline": "Hệ thống hiện đang ngoại tuyến.",
+    "err_unauthorized_domain": "Tên miền này chưa được cấp phép.",
+    "err_connection": "Lỗi kết nối"
   },
   "redirect": {
     "not_found": "Đường dẫn rút gọn này không tồn tại trong hệ thống BCT0902 hoặc đã bị gỡ bỏ.",
@@ -292,8 +286,6 @@
     "menu_open": "Mở menu điều hướng",
     "menu_close": "Đóng menu điều hướng",
     "switch_language": "Đổi ngôn ngữ",
-    "quiz": "Trắc nghiệm",
-    "quiz_maker": "Tạo Quiz",
     "all_rights": "BCT0902 Studio",
     "loading_module": "Đang tải mô-đun...",
     "not_found_slug": "Không tìm thấy liên kết rút gọn hoặc liên kết đã hết hạn.",
@@ -311,14 +303,6 @@
     "stop_code_label": "Mã lỗi:",
     "stop_code_value": "TOO_HANDSOME_TO_DEBUG"
   },
-  "quiz_intro": {
-    "badge": "NỀN TẢNG TRẮC NGHIỆM",
-    "title": "Tạo & Chia Sẻ Đề Trắc Nghiệm Nhanh Chóng",
-    "subtitle": "Nhập đề trực tiếp từ file Word (.docx), văn bản hoặc tạo thủ công. Hỗ trợ bấm giờ, chấm điểm tức thì và chia sẻ qua đường dẫn ngắn.",
-    "feature_1": "Nhập đề từ .docx hoặc tạo thủ công",
-    "feature_2": "Chia sẻ bài thi qua link riêng",
-    "feature_3": "Tương thích mượt trên điện thoại & máy tính"
-  },
   "seo": {
     "home_title": "Bùi Công Tới | Portfolio & Công Nghệ",
     "home_desc": "Trang web cá nhân của Bùi Công Tới — chia sẻ dự án, bài viết công nghệ, hành trình và các tiện ích web.",
@@ -328,15 +312,161 @@
     "chronicles_desc": "Dòng thời gian học tập, dự án và cột mốc phát triển chuyên môn.",
     "showcase_title": "Phòng Trưng Bày & Tiện Ích | BCT0902",
     "showcase_desc": "Bộ sưu tập phần mềm, ứng dụng web và tiện ích phần cứng của BCT0902.",
-    "shortener_title": "Rút Gọn Liên Kết & Mã QR | BCT0902",
-    "shortener_desc": "Công cụ rút gọn URL nhanh, tạo mã QR và quản lý liên kết.",
-    "quiz_maker_title": "Tạo Đề Trắc Nghiệm Online | BCT0902",
-    "quiz_maker_desc": "Tạo bài kiểm tra trắc nghiệm từ file Word hoặc thủ công và chia sẻ trực tuyến.",
-    "quiz_player_title": "Làm Bài Trắc Nghiệm | BCT0902",
-    "quiz_player_desc": "Giao diện làm bài trắc nghiệm trực tuyến nhanh, rõ ràng trên mọi thiết bị.",
     "login_title": "Đăng Nhập | BCT0902",
-    "login_desc": "Đăng nhập tài khoản để quản lý liên kết, bài trắc nghiệm và nội dung.",
+    "login_desc": "Đăng nhập tài khoản để quản lý liên kết và nội dung.",
     "admin_title": "Bảng Quản Trị | BCT0902",
     "admin_desc": "Khu vực quản trị nội dung và hệ thống BCT0902."
+  },
+  "pc_world": {
+    "scroll_hint": "Cuộn để thám hiểm bên trong PC",
+    "controls_hint": "Kéo chuột xoay 360° · Cuộn để zoom · WASD để đi lại",
+    "station_label": "KHU VỰC {{current}} / {{total}}",
+    "webgl_fallback": "Trình duyệt chưa bật WebGL. Hiển thị chế độ xem tiêu chuẩn.",
+    "explore_action": "Mở trang chi tiết",
+    "mode_apple": "Cách 2: Siêu thực (Apple Scroll)",
+    "mode_glb": "Cách 1: 3D Thời gian thực (.GLB)",
+    "mode_room": "Căn Phòng IT & DIY 3D",
+    "upload_glb": "Nạp file .GLB/.GLTF",
+    "glb_hint": "Chưa có /models/pc-world.glb — bạn có thể nạp thử bất kỳ file .glb nào từ máy.",
+    "stations": {
+      "cpu": {
+        "chip": "TRẠM 01 · CPU SOCKET",
+        "title": "Bùi Công Tới",
+        "subtitle": "Người Việt Nam yêu thích công nghệ — Chào mừng bạn bước vào bên trong cỗ máy của tôi.",
+        "cta": "Khám phá Dự án",
+        "href": "/showcase"
+      },
+      "mainboard": {
+        "chip": "TRẠM 02 · PHỐ MẠCH VRM",
+        "title": "Giới Thiệu Bản Thân",
+        "subtitle": "Quê quán: Hà Tĩnh · Nơi ở: Lâm Đồng · Chuyên ngành: Công nghệ Thông tin. Đam mê âm nhạc, đi bộ và xây dựng sản phẩm số.",
+        "cta": "Xem Hành Trình",
+        "href": "/chronicles"
+      },
+      "ram": {
+        "chip": "TRẠM 03 · THÁP RAM DDR5",
+        "title": "Kỹ Năng & Công Nghệ",
+        "subtitle": "Frontend hiện đại (Astro, TypeScript, React, Three.js), Backend (Node.js, Firebase, Firestore) và quy trình tối ưu hiệu năng.",
+        "cta": "Xem Bài Viết",
+        "href": "/blog"
+      },
+      "gpu": {
+        "chip": "TRẠM 04 · CARD ĐỒ HỌA GPU",
+        "title": "Phòng Trưng Bày Dự Án",
+        "subtitle": "Nơi xử lý đồ họa và lưu giữ các phần mềm, ứng dụng web, tiện ích phần cứng tâm huyết cùng các công cụ tin dùng.",
+        "cta": "Mở Phòng Trưng Bày",
+        "href": "/showcase"
+      },
+      "nvme": {
+        "chip": "TRẠM 05 · Ổ CỨNG NVME",
+        "title": "Góc Nhìn & Hành Trình",
+        "subtitle": "Kho lưu trữ kiến thức lập trình, AI Insights và những cột mốc phát triển chuyên môn qua từng năm.",
+        "cta": "Đọc Insights",
+        "href": "/blog"
+      },
+      "io": {
+        "chip": "TRẠM 06 · CỔNG KẾT NỐI I/O",
+        "title": "Tiện Ích & Kết Nối",
+        "subtitle": "Trải nghiệm công cụ Rút gọn liên kết, Tạo đề trắc nghiệm trực tuyến hoặc kết nối trực tiếp với tôi.",
+        "cta": "Xem Dự Án",
+        "href": "/showcase"
+      }
+    },
+    "room": {
+      "loading": "Đang tải mô hình 3D căn phòng...",
+      "hint": "Kéo chuột xoay 360° · Cuộn zoom · WASD đi lại trong phòng",
+      "stations": {
+        "overview": {
+          "chip": "GÓC 01 · TOÀN CẢNH PHÒNG",
+          "title": "Không Gian IT · Code · DIY",
+          "subtitle": "Chào mừng đến với căn phòng làm việc 3D của Bùi Công Tới — nơi kết hợp lập trình phần mềm và chế tạo phần cứng.",
+          "cta": "Xem Dự Án",
+          "href": "/showcase"
+        },
+        "desk": {
+          "chip": "GÓC 02 · BÀN CODE CHÍNH",
+          "title": "Phát Triển Web & AI",
+          "subtitle": "Xây dựng các ứng dụng web tốc độ cao, hệ thống CMS và công cụ hỗ trợ học tập.",
+          "cta": "Đọc Bài Viết",
+          "href": "/blog"
+        },
+        "laptop": {
+          "chip": "GÓC 03 · LAPTOP ROG",
+          "title": "Hành Trình Chuyên Môn",
+          "subtitle": "Từ sinh viên CNTT Lạc Hồng đến kỹ thuật viên FPT và hành trình phát triển sản phẩm độc lập.",
+          "cta": "Xem Hành Trình",
+          "href": "/chronicles"
+        },
+        "keyboard": {
+          "chip": "GÓC 04 · BÀN PHÍM CƠ 75%",
+          "title": "Công Cụ & Tiện Ích",
+          "subtitle": "Trải nghiệm bộ công cụ Rút gọn liên kết kèm mã QR và nền tảng tạo đề trắc nghiệm online.",
+          "cta": "Xem Dự Án",
+          "href": "/showcase"
+        },
+        "diy": {
+          "chip": "GÓC 05 · TRẠM HÀN & ESP32 DIY",
+          "title": "Phần Cứng & IoT DIY",
+          "subtitle": "Đam mê mạch điện tử, vi điều khiển ESP32, hàn mạch và các dự án IoT thực tế.",
+          "cta": "Xem Dự Án",
+          "href": "/showcase"
+        }
+      }
+    },
+    "story": {
+      "loading": "Đang tải căn phòng 3D...",
+      "scroll_hint": "Kéo chuột xoay 360° · Cuộn để phóng to/thu nhỏ",
+      "lights_on": "Đèn: Bật",
+      "lights_off": "Đèn: Tắt",
+      "ceiling_label": "Đèn trần",
+      "floor_lamp_label": "Đèn ngủ",
+      "curtain_label": "Rèm cửa",
+      "curtain_up": "Rèm: Đã cuộn lên",
+      "curtain_down": "Rèm: Đang thả",
+      "speaker_play": "Loa bàn",
+      "speaker_playing": "Đang phát...",
+      "remote_label": "ĐIỀU KHIỂN PHÒNG",
+      "remote_short": "Điều khiển",
+      "remote_hint": "Điều khiển · Bấm để mở",
+      "wall_code": {
+        "tag": "// BCT0902 · PHONG CÁCH CODER",
+        "line1": "const developer = {",
+        "line2": "  name: 'Bùi Công Tới',",
+        "line3": "  role: 'Full-Stack & IoT DIY',",
+        "line4": "  stack: ['Astro', 'TypeScript', 'Three.js', 'ESP32'],",
+        "line5": "  motto: 'Code sạch · Giao diện mượt · Trải nghiệm thật'",
+        "line6": "};"
+      },
+      "beats": {
+        "overview": {
+          "chip": "NHỊP 01 · TOÀN CẢNH PHÒNG",
+          "title": "Bùi Công Tới — Không Gian IT & Sáng Tạo",
+          "subtitle": "Lăn chuột để dạo quanh căn phòng: từ góc làm việc trung tâm đến bức tường coder và khung tranh chân dung.",
+          "cta": "Xem Dự Án",
+          "href": "/showcase"
+        },
+        "coder_wall": {
+          "chip": "NHỊP 02 · TƯỜNG GẠCH PHẢI",
+          "title": "Giới Thiệu Phong Cách Coder",
+          "subtitle": "Xây dựng hệ thống web tốc độ cao, đa ngôn ngữ chuẩn quốc tế và thích chế tạo phần cứng thông minh.",
+          "cta": "Đọc Insights",
+          "href": "/blog"
+        },
+        "portrait_wall": {
+          "chip": "NHỊP 03 · KHUNG TRANH TƯỜNG TRÁI",
+          "title": "Chân Dung & Hành Trình",
+          "subtitle": "Càng lăn chuột, bức tranh trên tường càng hiện rõ chân dung của tôi — kết nối giữa kỹ thuật và thẩm mỹ.",
+          "cta": "Xem Hành Trình",
+          "href": "/chronicles"
+        },
+        "tech_wall": {
+          "chip": "NHỊP 04 · TƯỜNG CÔNG NGHỆ SAU",
+          "title": "< Công_Nghệ />",
+          "subtitle": "Kỹ năng cốt lõi và các ứng dụng tin dùng được sơn trực tiếp lên tường gạch phía sau.",
+          "cta": "Về Toàn Cảnh",
+          "href": "#overview"
+        }
+      }
+    }
   }
 }

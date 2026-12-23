@@ -56,10 +56,7 @@ export const DEFAULT_CONFIG = {
   ],
   maintenance: {
     blog: false,
-    chronicles: false,
-    showcase: false,
-    shortener: false,
-    quiz: false
+    showcase: false
   }
 };
 

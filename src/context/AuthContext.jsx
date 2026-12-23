@@ -1,78 +1,50 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { auth, db } from '../firebase';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { auth } from '../firebase';
 
-const AuthContext = createContext();
+export const ADMIN_EMAIL = 'buicongtoi01@gmail.com';
+
+const AuthContext = createContext({
+  currentUser: null,
+  isAdmin: false,
+  authLoading: true,
+  logout: async () => {},
+});
 
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
-    const [currentUser, setCurrentUser] = useState(null);
-    const [isAdmin, setIsAdmin] = useState(() => localStorage.getItem('bct_admin_session') === 'true');
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                setCurrentUser(user);
-
-                if (user.email === 'buicongtoi01@gmail.com') {
-                    setIsAdmin(true);
-
-                    await setDoc(doc(db, 'users', user.uid), {
-                        email: user.email,
-                        displayName: user.displayName || 'Bùi Công Tới',
-                        role: 'admin',
-                        lastLogin: new Date()
-                    }, { merge: true });
-                } else {
-                    
-                    const userDoc = await getDoc(doc(db, 'users', user.uid));
-                    if (userDoc.exists() && userDoc.data().role === 'admin') {
-                        setIsAdmin(true);
-                    } else {
-                        setIsAdmin(false);
-                    }
-                }
-            } else {
-                setCurrentUser(null);
-
-                if (localStorage.getItem('bct_admin_session') === 'true') {
-                    setIsAdmin(true);
-                } else {
-                    setIsAdmin(false);
-                }
-            }
-        });
-
-        if (localStorage.getItem('bct_admin_session') === 'true') {
-            setIsAdmin(true);
-        }
-
-        return unsubscribe;
-    }, []);
-
-    const logout = async () => {
-        await signOut(auth);
-        localStorage.removeItem('bct_admin_session');
-        setIsAdmin(false);
-    };
-
-    const loginAsAdminLocal = () => {
-        localStorage.setItem('bct_admin_session', 'true');
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user && user.email?.toLowerCase() === ADMIN_EMAIL) {
+        setCurrentUser(user);
         setIsAdmin(true);
-    };
+      } else {
+        if (user) {
+          await signOut(auth).catch(() => {});
+        }
+        setCurrentUser(null);
+        setIsAdmin(false);
+      }
+      setAuthLoading(false);
+    });
 
-    const value = {
-        currentUser,
-        isAdmin,
-        logout,
-        loginAsAdminLocal
-    };
+    return unsubscribe;
+  }, []);
 
-    return (
-        <AuthContext.Provider value={value}>
-            {children}
-        </AuthContext.Provider>
-    );
+  const logout = async () => {
+    await signOut(auth);
+    setCurrentUser(null);
+    setIsAdmin(false);
+  };
+
+  return (
+    <AuthContext.Provider value={{ currentUser, isAdmin, authLoading, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };

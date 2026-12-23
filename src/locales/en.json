@@ -13,7 +13,6 @@
     "logout": "Logout",
     "blog": "Insights",
     "chronicles": "Chronicles",
-    "shortener": "Shortener",
     "back_home": "BACK TO HOME",
     "showcase": "Showcase"
   },
@@ -132,6 +131,9 @@
     }
   },
   "chronicles": {
+    "album_label": "MEMORY ALBUM",
+    "album_hint": "Chronicles · Click to open Album",
+    "close_album": "Close Album",
     "title": "< Personal_Chronicles />",
     "subtitle": "A chronological sequence of growth and professional development.",
     "m1": {
@@ -179,60 +181,52 @@
     "newsletters": "NEWSLETTERS",
     "analytics": "ANALYTICS"
   },
-  "shortener": {
-    "title": "LINK SHORTENER",
-    "subtitle": "Smart link shortening system by BCT0902",
-    "long_url_label": "LONG URL",
-    "long_url_placeholder": "Paste your long URL here (https://...)",
-    "custom_slug_label": "CUSTOM ALIAS (SLUG)",
-    "custom_slug_placeholder": "e.g. vietnam (optional)",
-    "btn_shorten": "SHORTEN NOW",
-    "hint": "Leave blank for auto-generated random slug.",
-    "manage_title": "MANAGE LINKS",
-    "login_prompt": "Please log in to manage and store your links permanently.",
-    "btn_login_now": "SIGN IN NOW",
-    "loading": "Loading data...",
-    "empty": "No links created yet.",
-    "status": "Status:",
-    "status_expired": "Expired",
-    "status_perm": "Permanent",
-    "owner": "Creator:",
-    "result_title": "SHORTEN RESULT",
-    "notice_title": "SYSTEM ANNOUNCEMENT",
-    "notice_highlight": "Log in to get full administrative control!",
-    "edit_title": "EDIT SHORT LINK",
-    "btn_cancel": "CANCEL",
-    "btn_save": "SAVE CHANGES",
-    "qr_title": "QR CODE DETAILS",
-    "btn_download_qr": "DOWNLOAD QR",
-    "err_enter_url": "Please enter a valid original URL to shorten.",
-    "copied": "COPIED",
-    "copy_link": "COPY LINK",
-    "download_qr": "DOWNLOAD QR",
-    "download_high_res_qr": "DOWNLOAD HD QR",
-    "sys_notification": "SYSTEM NOTICE",
-    "welcome_msg": "Welcome to BCT0902 Link Shortener.",
-    "guest_rule": "Guest Account: Links expire automatically after 30 days.",
-    "member_rule": "Member Account: Permanent storage, edit, and analytics control.",
-    "login_cta": "Sign in for maximum control and analytics!",
-    "btn_understood": "I UNDERSTAND",
-    "original_url": "ORIGINAL DESTINATION URL",
-    "slug_label": "CUSTOM SLUG",
-    "slug_warning": "* Modifying the slug will cause the previous URL to stop working.",
-    "cancel": "CANCEL",
-    "save_changes": "SAVE CHANGES",
-    "qr_details": "QR CODE DETAILS"
-  },
   "login": {
-    "title_login": "PLEASE LOG IN TO CONTINUE",
-    "title_register": "ENTER DETAILS TO CREATE NEW ACCOUNT",
+    "badge_portal": "SYSTEM ACCESS PORTAL",
+    "title_login": "Please sign in to continue",
+    "title_register": "Enter details to create your account",
+    "email_placeholder": "Email Address",
+    "email_register_placeholder": "Valid Email Address",
+    "password_placeholder": "Password",
+    "confirm_password": "Confirm Password",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "username": "Username",
     "remember_me": "Remember me",
-    "back_to_login": "Already have an account? Back to LOG IN",
+    "forgot_password": "Forgot Password?",
+    "btn_login": "Sign In",
+    "btn_register": "Create Account",
+    "loading": "Processing...",
+    "go_to_register": "Create New Account",
+    "back_to_login": "Already have an account? Back to Sign In",
+    "or_social": "OR CONTINUE WITH",
+    "two_fa_title": "Two-Factor Authentication",
+    "two_fa_btn": "Verify & Continue",
     "enter_6_digits": "Enter 6-digit code from your authenticator app",
-    "scan_qr": "Scan QR code with Google Authenticator App",
-    "err_wrong_pass": "Incorrect password or username.",
-    "msg_profile_success": "Profile created successfully! Welcome aboard.",
-    "err_email_exists": "This email account already exists. Forgot password?"
+    "scan_qr": "Scan QR code with Google Authenticator app",
+    "back": "Back",
+    "back_home": "Back to Home",
+    "status_label": "SESSION",
+    "mode_login": "SIGN IN",
+    "mode_register": "REGISTER",
+    "adblock_title": "Connection Blocked",
+    "adblock_desc": "An adblocker or browser shield is preventing network connection to the database. Please disable adblocking for this domain or reload the page.",
+    "reload_page": "Reload Page",
+    "err_wrong_pass": "Incorrect email/username or password.",
+    "msg_profile_success": "Account created successfully! Welcome to BCT0902.",
+    "err_email_exists": "This email already exists (you may have signed in with Google previously). Forgot password?",
+    "err_invalid_email_reset": "Please enter a valid email address to reset password.",
+    "msg_reset_sent": "Password reset link sent! Please check your email inbox.",
+    "err_user_not_found": "This email is not registered in the system.",
+    "err_invalid_email": "Invalid email format.",
+    "err_fill_info": "Please fill in all personal information.",
+    "err_pass_mismatch": "Passwords do not match.",
+    "err_weak_pass": "Weak password. Please use at least 6 characters.",
+    "err_invalid_2fa": "Invalid 2FA verification code. Please check again.",
+    "err_timeout": "Database connection timeout (5s).",
+    "err_offline": "System is currently offline.",
+    "err_unauthorized_domain": "This domain is unauthorized.",
+    "err_connection": "Connection error"
   },
   "redirect": {
     "not_found": "This short link does not exist in BCT0902 system or has been removed.",
@@ -292,8 +286,6 @@
     "menu_open": "Open navigation menu",
     "menu_close": "Close navigation menu",
     "switch_language": "Switch language",
-    "quiz": "Quiz",
-    "quiz_maker": "Quiz Maker",
     "all_rights": "BCT0902 Studio",
     "loading_module": "Loading module...",
     "not_found_slug": "Short link not found or has expired.",
@@ -311,14 +303,6 @@
     "stop_code_label": "Stop code:",
     "stop_code_value": "TOO_HANDSOME_TO_DEBUG"
   },
-  "quiz_intro": {
-    "badge": "QUIZ PLATFORM",
-    "title": "Create & Share Interactive Quizzes Fast",
-    "subtitle": "Import questions directly from Word (.docx), plain text, or build manually. Supports timers, instant grading, and shareable links.",
-    "feature_1": "Import from .docx or build manually",
-    "feature_2": "Share quizzes via custom links",
-    "feature_3": "Smooth on both mobile and desktop"
-  },
   "seo": {
     "home_title": "Bui Cong Toi | Portfolio & Tech",
     "home_desc": "Personal website of Bui Cong Toi — showcasing software projects, tech insights, chronicles, and web utilities.",
@@ -328,15 +312,161 @@
     "chronicles_desc": "Timeline of education, projects, and professional milestones.",
     "showcase_title": "Showcase & Utilities | BCT0902",
     "showcase_desc": "Collection of software, web apps, and hardware utilities by BCT0902.",
-    "shortener_title": "Link Shortener & QR Generator | BCT0902",
-    "shortener_desc": "Fast URL shortener, QR code generator, and link management tool.",
-    "quiz_maker_title": "Online Quiz Maker | BCT0902",
-    "quiz_maker_desc": "Create interactive quizzes from Word documents or manually and share online.",
-    "quiz_player_title": "Interactive Quiz Player | BCT0902",
-    "quiz_player_desc": "Clean, fast online quiz player built for mobile and desktop.",
     "login_title": "Sign In | BCT0902",
-    "login_desc": "Sign in to manage your short links, quizzes, and content.",
+    "login_desc": "Sign in to manage your short links and content.",
     "admin_title": "Admin Dashboard | BCT0902",
     "admin_desc": "BCT0902 content and system administration."
+  },
+  "pc_world": {
+    "scroll_hint": "Scroll to explore inside the PC",
+    "controls_hint": "Drag to orbit 360° · Scroll to zoom · WASD to walk",
+    "station_label": "SECTOR {{current}} / {{total}}",
+    "webgl_fallback": "WebGL is unavailable. Showing standard view.",
+    "explore_action": "Open section",
+    "mode_apple": "Mode 2: Photorealistic (Apple Scroll)",
+    "mode_glb": "Mode 1: Realtime 3D (.GLB)",
+    "mode_room": "IT & DIY 3D Room",
+    "upload_glb": "Load .GLB/.GLTF File",
+    "glb_hint": "No /models/pc-world.glb found yet — load any local .glb file to preview.",
+    "stations": {
+      "cpu": {
+        "chip": "SECTOR 01 · CPU SOCKET",
+        "title": "Bui Cong Toi",
+        "subtitle": "Vietnamese Tech Enthusiast — Welcome inside my miniature PC world.",
+        "cta": "Explore Showcase",
+        "href": "/showcase"
+      },
+      "mainboard": {
+        "chip": "SECTOR 02 · VRM & MAINBOARD",
+        "title": "About Me",
+        "subtitle": "Hometown: Ha Tinh · Residence: Lam Dong · Major: Information Technology. Passionate about music, walking, and crafting fast digital products.",
+        "cta": "View Chronicles",
+        "href": "/chronicles"
+      },
+      "ram": {
+        "chip": "SECTOR 03 · DDR5 RAM TOWERS",
+        "title": "Skills & Stack",
+        "subtitle": "Modern Frontend (Astro, TypeScript, React, Three.js), Backend (Node.js, Firebase, Firestore) and performance-first engineering.",
+        "cta": "Read Insights",
+        "href": "/blog"
+      },
+      "gpu": {
+        "chip": "SECTOR 04 · GPU MONOLITH",
+        "title": "Project Showcase",
+        "subtitle": "Graphics powerhouse housing software apps, web tools, hardware utilities, and trusted daily applications.",
+        "cta": "Open Showcase",
+        "href": "/showcase"
+      },
+      "nvme": {
+        "chip": "SECTOR 05 · NVME STORAGE",
+        "title": "Insights & Chronicles",
+        "subtitle": "High-speed storage of engineering notes, AI insights, and career milestones over the years.",
+        "cta": "Read Blog",
+        "href": "/blog"
+      },
+      "io": {
+        "chip": "SECTOR 06 · I/O PANEL",
+        "title": "Utilities & Connect",
+        "subtitle": "Try the Link Shortener, Interactive Quiz Maker, or reach out directly.",
+        "cta": "Explore Showcase",
+        "href": "/showcase"
+      }
+    },
+    "room": {
+      "loading": "Loading 3D room models...",
+      "hint": "Drag to orbit 360° · Scroll to zoom · WASD to walk around",
+      "stations": {
+        "overview": {
+          "chip": "VIEW 01 · FULL ROOM",
+          "title": "IT · Code · DIY Studio",
+          "subtitle": "Welcome to Bui Cong Toi's 3D workspace — blending software engineering and hardware DIY.",
+          "cta": "Explore Showcase",
+          "href": "/showcase"
+        },
+        "desk": {
+          "chip": "VIEW 02 · MAIN CODING DESK",
+          "title": "Web & AI Engineering",
+          "subtitle": "Building fast web applications, CMS platforms, and practical developer tools.",
+          "cta": "Read Insights",
+          "href": "/blog"
+        },
+        "laptop": {
+          "chip": "VIEW 03 · ROG LAPTOP",
+          "title": "Personal Chronicles",
+          "subtitle": "From IT student at LHU to technician at FPT and independent product builder.",
+          "cta": "View Chronicles",
+          "href": "/chronicles"
+        },
+        "keyboard": {
+          "chip": "VIEW 04 · 75% MECHANICAL KEYBOARD",
+          "title": "Web Utilities",
+          "subtitle": "Try the QR-enabled Link Shortener and online Quiz Maker platform.",
+          "cta": "Explore Showcase",
+          "href": "/showcase"
+        },
+        "diy": {
+          "chip": "VIEW 05 · SOLDERING & ESP32 DIY",
+          "title": "Hardware & IoT DIY",
+          "subtitle": "Hands-on electronics, ESP32 microcontrollers, soldering, and practical IoT builds.",
+          "cta": "Explore Showcase",
+          "href": "/showcase"
+        }
+      }
+    },
+    "story": {
+      "loading": "Loading 3D room...",
+      "scroll_hint": "Drag to rotate 360° · Scroll to zoom",
+      "lights_on": "Lights: On",
+      "lights_off": "Lights: Off",
+      "ceiling_label": "Ceiling",
+      "floor_lamp_label": "Bedside",
+      "curtain_label": "Curtain",
+      "curtain_up": "Curtain: Rolled Up",
+      "curtain_down": "Curtain: Lowered",
+      "speaker_play": "Speaker",
+      "speaker_playing": "Playing...",
+      "remote_label": "ROOM REMOTE",
+      "remote_short": "Remote",
+      "remote_hint": "Remote · Click to open",
+      "wall_code": {
+        "tag": "// BCT0902 · CODER PROFILE",
+        "line1": "const developer = {",
+        "line2": "  name: 'Bui Cong Toi',",
+        "line3": "  role: 'Full-Stack & IoT DIY',",
+        "line4": "  stack: ['Astro', 'TypeScript', 'Three.js', 'ESP32'],",
+        "line5": "  motto: 'Clean code · Smooth UI · Real craft'",
+        "line6": "};"
+      },
+      "beats": {
+        "overview": {
+          "chip": "BEAT 01 · ROOM OVERVIEW",
+          "title": "Bui Cong Toi — IT & Creative Space",
+          "subtitle": "Scroll down to tour the room: from the central workstation to the coder brick wall and portrait frame.",
+          "cta": "View Showcase",
+          "href": "/showcase"
+        },
+        "coder_wall": {
+          "chip": "BEAT 02 · RIGHT BRICK WALL",
+          "title": "Coder Style Introduction",
+          "subtitle": "Building high-speed multilingual web apps and hands-on smart hardware prototypes.",
+          "cta": "Read Insights",
+          "href": "/blog"
+        },
+        "portrait_wall": {
+          "chip": "BEAT 03 · LEFT PORTRAIT WALL",
+          "title": "Portrait & Chronicles",
+          "subtitle": "Keep scrolling to reveal my portrait inside the wall frame — blending engineering with visual craft.",
+          "cta": "View Chronicles",
+          "href": "/chronicles"
+        },
+        "tech_wall": {
+          "chip": "BEAT 04 · BACK TECH WALL",
+          "title": "< Tech_Stack />",
+          "subtitle": "Core skills and trusted workflow apps painted directly on the back brick wall.",
+          "cta": "Back to Overview",
+          "href": "#overview"
+        }
+      }
+    }
   }
 }

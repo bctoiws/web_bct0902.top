@@ -2,7 +2,7 @@ export const SUPPORTED_LOCALES = ['vi', 'en'] as const;
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = 'vi';
+export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALE_METADATA: Record<Locale, { bcp47: string; label: string; shortLabel: string }> = {
   vi: {

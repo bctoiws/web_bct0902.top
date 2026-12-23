@@ -36,7 +36,8 @@
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-heading: 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-heading: 'Chakra Petch', 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-tech: 'Chakra Petch', sans-serif;
   --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radii & Spacing */

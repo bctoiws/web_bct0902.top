@@ -7,7 +7,7 @@ export default defineConfig({
   integrations: [react()],
   i18n: {
     locales: ['vi', 'en'],
-    defaultLocale: 'vi',
+    defaultLocale: 'en',
     routing: {
       prefixDefaultLocale: true,
       redirectToDefaultLocale: false,

@@ -11,15 +11,10 @@ const currentPath = Astro.url.pathname;
 
 const navItems = [
   { key: 'nav.home', href: getLocalizedPath(locale, '/') },
-  { key: 'nav.showcase', href: getLocalizedPath(locale, '/showcase') },
-  { key: 'nav.blog', href: getLocalizedPath(locale, '/blog') },
-  { key: 'nav.chronicles', href: getLocalizedPath(locale, '/chronicles') },
-  { key: 'nav.shortener', href: getLocalizedPath(locale, '/shortener') },
-  { key: 'ui.quiz_maker', href: getLocalizedPath(locale, '/quiz-maker') },
 ];
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-white/60 bg-white/60 shadow-[0_8px_32px_rgba(15,23,42,0.06)] backdrop-blur-xl">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
     <a
       href={getLocalizedPath(locale, '/')}
@@ -29,17 +24,17 @@ const navItems = [
       <span>{t(locale, 'ui.brand_name')}</span>
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+    <nav class="hidden items-center gap-1 rounded-2xl border border-white/65 bg-white/45 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md md:flex" aria-label="Main navigation">
       {navItems.map((item) => {
         const isActive = currentPath === item.href || (item.href !== getLocalizedPath(locale, '/') && currentPath.startsWith(item.href));
         return (
           <a
             href={item.href}
             class:list={[
-              'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              'rounded-xl px-3 py-1.5 text-sm font-medium transition-all',
               isActive
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-semibold shadow-xs'
+                : 'text-[var(--text-secondary)] hover:bg-white/70 hover:text-[var(--text-primary)]',
             ]}
           >
             {t(locale, item.key)}
@@ -50,7 +45,7 @@ const navItems = [
 
     <div class="flex items-center gap-2">
       <div
-        class="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+        class="inline-flex items-center rounded-xl border border-white/65 bg-white/55 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md"
         role="group"
         aria-label={t(locale, 'ui.switch_language')}
       >
