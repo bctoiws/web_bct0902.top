@@ -376,7 +376,7 @@ export default function ModernRoomStory({ locale }: Props) {
 
   useEffect(() => {
     let active = true;
-    const CACHE_KEY = 'bct_room_firestore_v1';
+    const CACHE_KEY = `bct_room_firestore_v2_${locale}`;
     const CACHE_TTL_MS = 5 * 60 * 1000;
 
     let cachedFresh = false;
@@ -410,9 +410,9 @@ export default function ModernRoomStory({ locale }: Props) {
         if (Array.isArray(parsed.projects) && parsed.projects.length > 0) {
           setProjects(parsed.projects);
           setProjectsLoading(false);
-        }
-        if (typeof parsed.ts === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
-          cachedFresh = true;
+          if (typeof parsed.ts === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
+            cachedFresh = true;
+          }
         }
       }
     } catch {
@@ -454,13 +454,30 @@ export default function ModernRoomStory({ locale }: Props) {
           setSiteLogoUrl(logoUrl);
           writeCache({ siteLogoUrl: logoUrl });
         }
-        if (data.aboutMe && typeof data.aboutMe === 'object') {
+        if (data.aboutMeByLocale?.[locale]) {
+          setAboutMeConfig(data.aboutMeByLocale[locale] as AboutMeConfig);
+          writeCache({ aboutMe: data.aboutMeByLocale[locale] as AboutMeConfig });
+        } else if (data.aboutMe && typeof data.aboutMe === 'object' && locale === 'en') {
           setAboutMeConfig(data.aboutMe as AboutMeConfig);
           writeCache({ aboutMe: data.aboutMe as AboutMeConfig });
         }
-        if (data.techStack && typeof data.techStack === 'object') {
-          setTechStackConfig(data.techStack as TechStackConfig);
-          writeCache({ techStack: data.techStack as TechStackConfig });
+        const sharedApps = Array.isArray(data.techStack?.trustedApps)
+          ? data.techStack.trustedApps
+          : undefined;
+        if (data.techStackByLocale?.[locale]?.groups) {
+          const localizedTech: TechStackConfig = {
+            groups: data.techStackByLocale[locale].groups,
+            trustedApps: sharedApps || [],
+          };
+          setTechStackConfig(localizedTech);
+          writeCache({ techStack: localizedTech });
+        } else if (data.techStack && typeof data.techStack === 'object' && (locale === 'en' || sharedApps)) {
+          const fallbackTech: TechStackConfig = {
+            groups: locale === 'en' && Array.isArray(data.techStack.groups) ? data.techStack.groups : [],
+            trustedApps: sharedApps || [],
+          };
+          setTechStackConfig(fallbackTech);
+          writeCache({ techStack: fallbackTech });
         }
         if (Array.isArray(data.social_links) && data.social_links.length > 0) {
           const visible = data.social_links
@@ -624,7 +641,7 @@ export default function ModernRoomStory({ locale }: Props) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     host.appendChild(renderer.domElement);
@@ -1278,7 +1295,7 @@ export default function ModernRoomStory({ locale }: Props) {
     });
     curtainRegionsRef.current = embroidered.regions;
 
-    const curtainGeo = new THREE.PlaneGeometry(5.55, 2.82, 56, 28);
+    const curtainGeo = new THREE.PlaneGeometry(5.55, 2.82, 36, 18);
     const curtainPosAttr = curtainGeo.getAttribute('position') as THREE.BufferAttribute;
     const curtainUvAttr = curtainGeo.getAttribute('uv') as THREE.BufferAttribute;
     const curtainBasePos = new Float32Array(curtainPosAttr.array);
@@ -1841,9 +1858,14 @@ export default function ModernRoomStory({ locale }: Props) {
     let floorLampMix = floorLampOnRef.current ? 1 : 0;
     let curtainRollMix = curtainRolledRef.current ? 1 : 0;
     let shadowDirtyFrames = 10;
+    let lastReportedProgress = -1;
+    let curtainAccum = 1;
+    let cssRenderCountdown = 4;
+    const prevCamMatrix = new THREE.Matrix4();
 
     const animate = () => {
       raf = window.requestAnimationFrame(animate);
+      if (typeof document !== 'undefined' && document.hidden) return;
       const dt = Math.min(clock.getDelta(), 0.05);
       introElapsed += dt;
       currentProgress += (targetProgress - currentProgress) * (1 - Math.exp(-8 * dt));
@@ -1927,41 +1949,46 @@ export default function ModernRoomStory({ locale }: Props) {
             curtainTrails.splice(tIdx, 1);
           }
         }
-        const CURTAIN_H = 2.82;
-        const TOP_Y = 1.41;
-        const rollWaveScale = 1 - curtainRollMix * 0.35;
-        for (let i = 0; i < curtainPosAttr.count; i++) {
-          const u = curtainUvAttr.getX(i);
-          const v = curtainUvAttr.getY(i);
-          const baseY = curtainBasePos[i * 3 + 1];
-          const liftedY = baseY + curtainRollMix * CURTAIN_H;
-          const clampedY = liftedY > TOP_Y ? TOP_Y : liftedY;
-          const tuck = liftedY > TOP_Y ? 0 : 1;
+        curtainAccum += dt;
+        const isRolling = Math.abs(curtainRollMix - targetRoll) > 0.002;
+        if (curtainAccum >= 1 / 30 || isRolling || curtainTrails.length > 0) {
+          curtainAccum = 0;
+          const CURTAIN_H = 2.82;
+          const TOP_Y = 1.41;
+          const rollWaveScale = 1 - curtainRollMix * 0.35;
+          for (let i = 0; i < curtainPosAttr.count; i++) {
+            const u = curtainUvAttr.getX(i);
+            const v = curtainUvAttr.getY(i);
+            const baseY = curtainBasePos[i * 3 + 1];
+            const liftedY = baseY + curtainRollMix * CURTAIN_H;
+            const clampedY = liftedY > TOP_Y ? TOP_Y : liftedY;
+            const tuck = liftedY > TOP_Y ? 0 : 1;
 
-          const pin = 1 - v * v;
-          const pleat = Math.sin(u * 30) * 0.032 * (0.25 + 0.75 * pin);
-          const breeze =
-            (Math.sin(u * 5.2 + introElapsed * 1.45) * 0.048 +
-              Math.cos(u * 9.0 - introElapsed * 2.1) * 0.022) *
-            pin;
-          let touchWave = 0;
-          for (let tIdx = 0; tIdx < curtainTrails.length; tIdx++) {
-            const tr = curtainTrails[tIdx];
-            const du = (u - tr.u) * 1.9;
-            const dv = v - tr.v;
-            const d2 = du * du + dv * dv;
-            const d = Math.sqrt(d2);
-            touchWave +=
-              Math.exp(-d2 * 14) * Math.cos(d * 18 - tr.age * 11) * 0.16 * tr.strength;
+            const pin = 1 - v * v;
+            const pleat = Math.sin(u * 30) * 0.032 * (0.25 + 0.75 * pin);
+            const breeze =
+              (Math.sin(u * 5.2 + introElapsed * 1.45) * 0.048 +
+                Math.cos(u * 9.0 - introElapsed * 2.1) * 0.022) *
+              pin;
+            let touchWave = 0;
+            for (let tIdx = 0; tIdx < curtainTrails.length; tIdx++) {
+              const tr = curtainTrails[tIdx];
+              const du = (u - tr.u) * 1.9;
+              const dv = v - tr.v;
+              const d2 = du * du + dv * dv;
+              const d = Math.sqrt(d2);
+              touchWave +=
+                Math.exp(-d2 * 14) * Math.cos(d * 18 - tr.age * 11) * 0.16 * tr.strength;
+            }
+            curtainPosAttr.setY(i, clampedY);
+            curtainPosAttr.setZ(
+              i,
+              curtainBasePos[i * 3 + 2] + (pleat + breeze + touchWave * pin) * tuck * rollWaveScale,
+            );
           }
-          curtainPosAttr.setY(i, clampedY);
-          curtainPosAttr.setZ(
-            i,
-            curtainBasePos[i * 3 + 2] + (pleat + breeze + touchWave * pin) * tuck * rollWaveScale,
-          );
+          curtainPosAttr.needsUpdate = true;
+          curtainGeo.computeVertexNormals();
         }
-        curtainPosAttr.needsUpdate = true;
-        curtainGeo.computeVertexNormals();
       }
 
       const mobileNow = window.innerWidth < 768;
@@ -2014,10 +2041,19 @@ export default function ModernRoomStory({ locale }: Props) {
         lastReportedBeat = state.activeBeatIndex;
         setActiveIndex(state.activeBeatIndex);
       }
-      setProgress(currentProgress);
+      if (Math.abs(currentProgress - lastReportedProgress) > 0.002) {
+        lastReportedProgress = currentProgress;
+        setProgress(currentProgress);
+      }
 
       renderer.render(scene, camera);
-      cssRenderer.render(cssScene, camera);
+      camera.updateMatrixWorld();
+      const camChanged = !prevCamMatrix.equals(camera.matrixWorld);
+      if (camChanged || cssRenderCountdown > 0) {
+        prevCamMatrix.copy(camera.matrixWorld);
+        if (cssRenderCountdown > 0) cssRenderCountdown -= 1;
+        cssRenderer.render(cssScene, camera);
+      }
     };
     animate();
 

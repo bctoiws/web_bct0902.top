@@ -6,7 +6,6 @@ import type { Locale } from '../../i18n/config';
 import AdminLogin from '../admin/AdminLogin';
 
 const AdminDashboard = React.lazy(() => import('../admin/AdminDashboard'));
-const ProjectCMS = React.lazy(() => import('../../pages/admin/ProjectCMS'));
 const NotFound = React.lazy(() => import('../../pages/NotFound'));
 
 function OriginalAppShell({ locale }: { locale: Locale }) {
@@ -47,10 +46,6 @@ function OriginalAppShell({ locale }: { locale: Locale }) {
               <AdminLogin locale={locale} />
             )
           }
-        />
-        <Route
-          path="/admin/projects/edit/:id"
-          element={isAdmin ? <ProjectCMS /> : <AdminLogin locale={locale} />}
         />
         <Route path="*" element={<NotFound />} />
       </Routes>

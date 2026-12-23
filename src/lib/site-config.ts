@@ -34,7 +34,9 @@ export interface RoomSiteConfig {
   siteLogoUrl?: string;
   social_links?: SocialLinkConfig[];
   aboutMe?: AboutMeConfig;
+  aboutMeByLocale?: Partial<Record<Locale, AboutMeConfig>>;
   techStack?: TechStackConfig;
+  techStackByLocale?: Partial<Record<Locale, { groups: TechStackGroupConfig[] }>>;
 }
 
 export const DEFAULT_SITE_LOGO = '/logobct.png';
@@ -178,26 +180,49 @@ export const DEFAULT_TRUSTED_APPS: TrustedAppConfig[] = [
   },
 ];
 
-export const DEFAULT_TECH_STACK: TechStackConfig = {
-  groups: [
-    {
-      title: 'Frontend & 3D',
-      titleVi: 'Frontend & 3D',
-      accent: '#fb923c',
-      items: ['React · Next.js · Astro', 'Vite · Tailwind CSS', 'Three.js · WebGL'],
-    },
-    {
-      title: 'Backend & Data',
-      titleVi: 'Backend & Dữ liệu',
-      accent: '#38bdf8',
-      items: ['Node.js · Express', 'Python · FastAPI', 'PostgreSQL · MongoDB · Firebase'],
-    },
-    {
-      title: 'Tools & DevOps',
-      titleVi: 'Công cụ & DevOps',
-      accent: '#4ade80',
-      items: ['Git / GitHub · Docker', 'AWS · Vercel', 'Linux · CI / CD'],
-    },
-  ],
-  trustedApps: DEFAULT_TRUSTED_APPS,
-};
+export function getDefaultTechStack(locale: Locale = 'en'): TechStackConfig {
+  if (locale === 'vi') {
+    return {
+      groups: [
+        {
+          title: 'Frontend & 3D',
+          accent: '#fb923c',
+          items: ['React · Next.js · Astro', 'Vite · Tailwind CSS', 'Three.js · WebGL'],
+        },
+        {
+          title: 'Backend & Dữ liệu',
+          accent: '#38bdf8',
+          items: ['Node.js · Express', 'Python · FastAPI', 'PostgreSQL · MongoDB · Firebase'],
+        },
+        {
+          title: 'Công cụ & DevOps',
+          accent: '#4ade80',
+          items: ['Git / GitHub · Docker', 'AWS · Vercel', 'Linux · CI / CD'],
+        },
+      ],
+      trustedApps: DEFAULT_TRUSTED_APPS,
+    };
+  }
+  return {
+    groups: [
+      {
+        title: 'Frontend & 3D',
+        accent: '#fb923c',
+        items: ['React · Next.js · Astro', 'Vite · Tailwind CSS', 'Three.js · WebGL'],
+      },
+      {
+        title: 'Backend & Data',
+        accent: '#38bdf8',
+        items: ['Node.js · Express', 'Python · FastAPI', 'PostgreSQL · MongoDB · Firebase'],
+      },
+      {
+        title: 'Tools & DevOps',
+        accent: '#4ade80',
+        items: ['Git / GitHub · Docker', 'AWS · Vercel', 'Linux · CI / CD'],
+      },
+    ],
+    trustedApps: DEFAULT_TRUSTED_APPS,
+  };
+}
+
+export const DEFAULT_TECH_STACK: TechStackConfig = getDefaultTechStack('en');

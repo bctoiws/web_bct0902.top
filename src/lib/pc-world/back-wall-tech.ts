@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Locale } from '../../i18n/config';
-import { DEFAULT_TECH_STACK, type TechStackConfig } from '../site-config';
+import { getDefaultTechStack, type TechStackConfig } from '../site-config';
 
 export interface BrickWallMaps {
   albedoTex: THREE.CanvasTexture;
@@ -212,9 +212,13 @@ export function createTechStackWallTexture(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAnisotropy;
 
-  const techData = customTechStack ?? DEFAULT_TECH_STACK;
-  const groups = (techData.groups?.length ? techData.groups : DEFAULT_TECH_STACK.groups).slice(0, 3);
-  const trustedApps = (techData.trustedApps?.length ? techData.trustedApps : DEFAULT_TECH_STACK.trustedApps).slice(0, 14);
+  const localizedDefaults = getDefaultTechStack(locale);
+  const groups = (
+    customTechStack?.groups?.length ? customTechStack.groups : localizedDefaults.groups
+  ).slice(0, 3);
+  const trustedApps = (
+    customTechStack?.trustedApps?.length ? customTechStack.trustedApps : localizedDefaults.trustedApps
+  ).slice(0, 14);
 
   const drawContent = () => {
     const ctx = canvas.getContext('2d');

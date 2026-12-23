@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowUp,
   Cpu,
+  FolderGit2,
   Image as ImageIcon,
   LogOut,
   Plus,
@@ -15,18 +16,20 @@ import {
   Upload,
   User,
 } from 'lucide-react';
+import ProjectsTab from './ProjectsTab';
 import { db } from '../../firebase';
 import type { Locale } from '../../i18n/config';
 import {
   DEFAULT_SITE_LOGO,
   DEFAULT_SOCIAL_LINKS,
-  DEFAULT_TECH_STACK,
   DEFAULT_TRUSTED_APPS,
   SOCIAL_ICON_OPTIONS,
   getDefaultAboutMe,
+  getDefaultTechStack,
   type AboutMeConfig,
   type SocialLinkConfig,
-  type TechStackConfig,
+  type TechStackGroupConfig,
+  type TrustedAppConfig,
 } from '../../lib/site-config';
 
 interface AdminDashboardProps {
@@ -35,7 +38,7 @@ interface AdminDashboardProps {
   onLogout: () => Promise<void>;
 }
 
-type AdminTab = 'branding' | 'about' | 'tech';
+type AdminTab = 'branding' | 'about' | 'tech' | 'projects';
 
 function resizeImageToDataUrl(file: File, maxDim = 128): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -119,8 +122,16 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
 
   const [siteLogoUrl, setSiteLogoUrl] = useState(DEFAULT_SITE_LOGO);
   const [socialLinks, setSocialLinks] = useState<SocialLinkConfig[]>(DEFAULT_SOCIAL_LINKS);
-  const [aboutMe, setAboutMe] = useState<AboutMeConfig>(() => getDefaultAboutMe(locale));
-  const [techStack, setTechStack] = useState<TechStackConfig>(DEFAULT_TECH_STACK);
+  const [editLang, setEditLang] = useState<Locale>(locale);
+  const [aboutMeByLocale, setAboutMeByLocale] = useState<Record<Locale, AboutMeConfig>>(() => ({
+    en: getDefaultAboutMe('en'),
+    vi: getDefaultAboutMe('vi'),
+  }));
+  const [techGroupsByLocale, setTechGroupsByLocale] = useState<Record<Locale, TechStackGroupConfig[]>>(() => ({
+    en: getDefaultTechStack('en').groups,
+    vi: getDefaultTechStack('vi').groups,
+  }));
+  const [trustedApps, setTrustedApps] = useState<TrustedAppConfig[]>(DEFAULT_TRUSTED_APPS);
 
   useEffect(() => {
     let active = true;
@@ -143,23 +154,35 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
               })),
           );
         }
-        if (data.aboutMe && typeof data.aboutMe === 'object') {
-          const am = data.aboutMe as Partial<AboutMeConfig>;
-          const def = getDefaultAboutMe(locale);
-          setAboutMe({
-            leftCode: typeof am.leftCode === 'string' && am.leftCode.trim() ? am.leftCode : def.leftCode,
-            rightCode: typeof am.rightCode === 'string' && am.rightCode.trim() ? am.rightCode : def.rightCode,
-          });
-        }
-        if (data.techStack && typeof data.techStack === 'object') {
-          const ts = data.techStack as Partial<TechStackConfig>;
-          setTechStack({
-            groups: Array.isArray(ts.groups) && ts.groups.length > 0 ? ts.groups : DEFAULT_TECH_STACK.groups,
-            trustedApps:
-              Array.isArray(ts.trustedApps) && ts.trustedApps.length > 0
-                ? ts.trustedApps
-                : DEFAULT_TECH_STACK.trustedApps,
-          });
+        const defEnAbout = getDefaultAboutMe('en');
+        const defViAbout = getDefaultAboutMe('vi');
+        const amLoc = data.aboutMeByLocale as Partial<Record<Locale, Partial<AboutMeConfig>>> | undefined;
+        const legacyAm = data.aboutMe as Partial<AboutMeConfig> | undefined;
+        setAboutMeByLocale({
+          en: {
+            leftCode: amLoc?.en?.leftCode?.trim() || legacyAm?.leftCode?.trim() || defEnAbout.leftCode,
+            rightCode: amLoc?.en?.rightCode?.trim() || legacyAm?.rightCode?.trim() || defEnAbout.rightCode,
+          },
+          vi: {
+            leftCode: amLoc?.vi?.leftCode?.trim() || defViAbout.leftCode,
+            rightCode: amLoc?.vi?.rightCode?.trim() || defViAbout.rightCode,
+          },
+        });
+
+        const defEnGroups = getDefaultTechStack('en').groups;
+        const defViGroups = getDefaultTechStack('vi').groups;
+        const tsLoc = data.techStackByLocale as
+          | Partial<Record<Locale, { groups?: TechStackGroupConfig[] }>>
+          | undefined;
+        const legacyTs = data.techStack as
+          | { groups?: TechStackGroupConfig[]; trustedApps?: TrustedAppConfig[] }
+          | undefined;
+        setTechGroupsByLocale({
+          en: tsLoc?.en?.groups?.length ? tsLoc.en.groups : legacyTs?.groups?.length ? legacyTs.groups : defEnGroups,
+          vi: tsLoc?.vi?.groups?.length ? tsLoc.vi.groups : defViGroups,
+        });
+        if (Array.isArray(legacyTs?.trustedApps) && legacyTs.trustedApps.length > 0) {
+          setTrustedApps(legacyTs.trustedApps);
         }
       })
       .catch(() => {})
@@ -185,13 +208,22 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
             url: s.url.trim(),
             isVisible: true,
           })),
-          aboutMe,
-          techStack,
+          aboutMe: aboutMeByLocale.en,
+          aboutMeByLocale,
+          techStack: {
+            groups: techGroupsByLocale.en,
+            trustedApps,
+          },
+          techStackByLocale: {
+            en: { groups: techGroupsByLocale.en },
+            vi: { groups: techGroupsByLocale.vi },
+          },
         },
         { merge: true },
       );
       try {
-        window.sessionStorage.removeItem('bct_room_firestore_v1');
+        window.sessionStorage.removeItem('bct_room_firestore_v2_en');
+        window.sessionStorage.removeItem('bct_room_firestore_v2_vi');
       } catch {
         // Ignore storage errors
       }
@@ -242,10 +274,10 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
     if (!file) return;
     try {
       const dataUrl = await resizeImageToDataUrl(file, 96);
-      setTechStack((prev) => {
-        const next = [...prev.trustedApps];
+      setTrustedApps((prev) => {
+        const next = [...prev];
         next[idx] = { ...next[idx], src: dataUrl };
-        return { ...prev, trustedApps: next };
+        return next;
       });
     } catch {
       setStatusMsg({ ok: false, text: isVi ? 'Không đọc được icon.' : 'Failed to read icon file.' });
@@ -254,10 +286,10 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
 
   const moveApp = (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
-    if (target < 0 || target >= techStack.trustedApps.length) return;
-    const next = [...techStack.trustedApps];
+    if (target < 0 || target >= trustedApps.length) return;
+    const next = [...trustedApps];
     [next[idx], next[target]] = [next[target], next[idx]];
-    setTechStack({ ...techStack, trustedApps: next });
+    setTrustedApps(next);
   };
 
   return (
@@ -320,6 +352,7 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
             { id: 'branding' as AdminTab, icon: Share2, label: isVi ? 'Logo & Social Links' : 'Logo & Social Links' },
             { id: 'about' as AdminTab, icon: User, label: 'About Me' },
             { id: 'tech' as AdminTab, icon: Cpu, label: isVi ? 'Tech Stack & Ứng dụng' : 'Tech Stack & Apps' },
+            { id: 'projects' as AdminTab, icon: FolderGit2, label: isVi ? 'Dự án' : 'Projects' },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -500,18 +533,36 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
               </>
             )}
 
-            {/* TAB 2: ABOUT ME (FREEFORM CODE EDITORS) */}
+            {/* TAB 2: ABOUT ME (FREEFORM CODE EDITORS EN/VI) */}
             {tab === 'about' && (
               <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e6dcc8] bg-white px-5 py-3 shadow-sm">
-                  <p className="text-xs text-[#57534e]">
-                    {isVi
-                      ? 'Tự do chỉnh sửa toàn bộ nội dung 2 cột code (tên file, tên biến, key, value, thêm/bớt dòng). Tường 3D tự tô màu cú pháp.'
-                      : 'Freely edit both code columns (file comments, variable names, keys, values, or add/remove lines). The 3D wall auto-highlights syntax.'}
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex rounded-lg border border-[#d6cfc2] bg-[#faf7f2] p-0.5 text-xs font-bold">
+                      {(['en', 'vi'] as Locale[]).map((l) => (
+                        <button
+                          key={l}
+                          type="button"
+                          onClick={() => setEditLang(l)}
+                          className={`rounded-md px-2.5 py-1 uppercase transition-colors ${
+                            editLang === l ? 'bg-[#ea580c] text-white' : 'text-[#57534e] hover:text-[#1c1917]'
+                          }`}
+                        >
+                          {l}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-xs text-[#57534e]">
+                      {isVi
+                        ? 'Tự do chỉnh sửa toàn bộ nội dung 2 cột code theo từng ngôn ngữ (EN / VI).'
+                        : 'Freely edit both code columns per language (EN / VI).'}
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setAboutMe(getDefaultAboutMe(locale))}
+                    onClick={() =>
+                      setAboutMeByLocale((prev) => ({ ...prev, [editLang]: getDefaultAboutMe(editLang) }))
+                    }
                     className="inline-flex items-center gap-1 rounded-lg border border-[#d6cfc2] px-2.5 py-1.5 text-xs font-semibold text-[#78716c] hover:bg-[#faf7f2]"
                   >
                     <RotateCcw size={12} />
@@ -522,26 +573,36 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="rounded-2xl border border-[#e6dcc8] bg-white p-4 shadow-sm">
                     <label className="mb-2 block font-[var(--font-heading)] text-xs font-bold text-[#ea580c]">
-                      {isVi ? 'Cột bên trái' : 'Left Column'}
+                      {isVi ? `Cột bên trái (${editLang.toUpperCase()})` : `Left Column (${editLang.toUpperCase()})`}
                     </label>
                     <textarea
                       rows={15}
                       spellCheck={false}
-                      value={aboutMe.leftCode}
-                      onChange={(e) => setAboutMe({ ...aboutMe, leftCode: e.target.value })}
+                      value={aboutMeByLocale[editLang].leftCode}
+                      onChange={(e) =>
+                        setAboutMeByLocale((prev) => ({
+                          ...prev,
+                          [editLang]: { ...prev[editLang], leftCode: e.target.value },
+                        }))
+                      }
                       className="w-full rounded-xl border border-[#d6cfc2] bg-[#1c1917] p-3 font-[var(--font-mono)] text-xs leading-relaxed text-[#faf7f2] outline-none focus:border-[#ea580c]"
                     />
                   </div>
 
                   <div className="rounded-2xl border border-[#e6dcc8] bg-white p-4 shadow-sm">
                     <label className="mb-2 block font-[var(--font-heading)] text-xs font-bold text-[#ea580c]">
-                      {isVi ? 'Cột bên phải' : 'Right Column'}
+                      {isVi ? `Cột bên phải (${editLang.toUpperCase()})` : `Right Column (${editLang.toUpperCase()})`}
                     </label>
                     <textarea
                       rows={15}
                       spellCheck={false}
-                      value={aboutMe.rightCode}
-                      onChange={(e) => setAboutMe({ ...aboutMe, rightCode: e.target.value })}
+                      value={aboutMeByLocale[editLang].rightCode}
+                      onChange={(e) =>
+                        setAboutMeByLocale((prev) => ({
+                          ...prev,
+                          [editLang]: { ...prev[editLang], rightCode: e.target.value },
+                        }))
+                      }
                       className="w-full rounded-xl border border-[#d6cfc2] bg-[#1c1917] p-3 font-[var(--font-mono)] text-xs leading-relaxed text-[#faf7f2] outline-none focus:border-[#ea580c]"
                     />
                   </div>
@@ -553,20 +614,55 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
             {tab === 'tech' && (
               <>
                 <section className="rounded-2xl border border-[#e6dcc8] bg-white p-5 shadow-sm">
-                  <h2 className="mb-3 font-[var(--font-heading)] text-sm font-bold">
-                    {isVi ? '3 Cột Kỹ năng (< Tech_Stack />)' : '3 Skill Columns (< Tech_Stack />)'}
-                  </h2>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="font-[var(--font-heading)] text-sm font-bold">
+                      {isVi
+                        ? `3 Cột Kỹ năng (${editLang.toUpperCase()})`
+                        : `3 Skill Columns (${editLang.toUpperCase()})`}
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex rounded-lg border border-[#d6cfc2] bg-[#faf7f2] p-0.5 text-xs font-bold">
+                        {(['en', 'vi'] as Locale[]).map((l) => (
+                          <button
+                            key={l}
+                            type="button"
+                            onClick={() => setEditLang(l)}
+                            className={`rounded-md px-2.5 py-1 uppercase transition-colors ${
+                              editLang === l ? 'bg-[#ea580c] text-white' : 'text-[#57534e] hover:text-[#1c1917]'
+                            }`}
+                          >
+                            {l}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTechGroupsByLocale((prev) => ({
+                            ...prev,
+                            [editLang]: getDefaultTechStack(editLang).groups,
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#d6cfc2] px-2.5 py-1.5 text-xs font-semibold text-[#78716c] hover:bg-[#faf7f2]"
+                      >
+                        <RotateCcw size={12} />
+                        <span>{isVi ? 'Mặc định' : 'Reset'}</span>
+                      </button>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {techStack.groups.map((grp, gIdx) => (
+                    {techGroupsByLocale[editLang].map((grp, gIdx) => (
                       <div key={gIdx} className="space-y-2 rounded-xl border border-[#e6dcc8] bg-[#faf7f2] p-3 text-xs">
                         <div className="flex items-center gap-2">
                           <input
                             type="color"
                             value={grp.accent}
                             onChange={(e) => {
-                              const next = [...techStack.groups];
-                              next[gIdx] = { ...next[gIdx], accent: e.target.value };
-                              setTechStack({ ...techStack, groups: next });
+                              setTechGroupsByLocale((prev) => {
+                                const next = [...prev[editLang]];
+                                next[gIdx] = { ...next[gIdx], accent: e.target.value };
+                                return { ...prev, [editLang]: next };
+                              });
                             }}
                             className="h-7 w-8 cursor-pointer rounded border border-[#d6cfc2]"
                           />
@@ -574,9 +670,11 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                             type="text"
                             value={grp.title}
                             onChange={(e) => {
-                              const next = [...techStack.groups];
-                              next[gIdx] = { ...next[gIdx], title: e.target.value, titleVi: e.target.value };
-                              setTechStack({ ...techStack, groups: next });
+                              setTechGroupsByLocale((prev) => {
+                                const next = [...prev[editLang]];
+                                next[gIdx] = { ...next[gIdx], title: e.target.value };
+                                return { ...prev, [editLang]: next };
+                              });
                             }}
                             placeholder={isVi ? 'Tiêu đề cột' : 'Column title'}
                             className="flex-1 rounded-lg border border-[#d6cfc2] bg-white px-2.5 py-1.5 font-bold"
@@ -589,12 +687,14 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                           rows={4}
                           value={grp.items.join('\n')}
                           onChange={(e) => {
-                            const next = [...techStack.groups];
-                            next[gIdx] = {
-                              ...next[gIdx],
-                              items: e.target.value.split('\n').slice(0, 4),
-                            };
-                            setTechStack({ ...techStack, groups: next });
+                            setTechGroupsByLocale((prev) => {
+                              const next = [...prev[editLang]];
+                              next[gIdx] = {
+                                ...next[gIdx],
+                                items: e.target.value.split('\n').slice(0, 4),
+                              };
+                              return { ...prev, [editLang]: next };
+                            });
                           }}
                           className="w-full rounded-lg border border-[#d6cfc2] bg-white p-2 text-xs"
                         />
@@ -613,7 +713,7 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => setTechStack({ ...techStack, trustedApps: DEFAULT_TRUSTED_APPS })}
+                        onClick={() => setTrustedApps(DEFAULT_TRUSTED_APPS)}
                         className="inline-flex items-center gap-1 rounded-lg border border-[#d6cfc2] px-2.5 py-1.5 text-xs font-semibold text-[#78716c] hover:bg-[#faf7f2]"
                       >
                         <RotateCcw size={12} />
@@ -622,13 +722,9 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                       <button
                         type="button"
                         onClick={() =>
-                          setTechStack((prev) => ({
-                            ...prev,
-                            trustedApps: [
-                              ...prev.trustedApps,
-                              { name: 'New App', src: '/favicon.svg', invertToLight: false },
-                            ].slice(0, 14),
-                          }))
+                          setTrustedApps((prev) =>
+                            [...prev, { name: 'New App', src: '/favicon.svg', invertToLight: false }].slice(0, 14),
+                          )
                         }
                         className="inline-flex items-center gap-1 rounded-lg bg-[#fff7ed] px-3 py-1.5 text-xs font-bold text-[#c2410c] hover:bg-[#ffedd5]"
                       >
@@ -639,7 +735,7 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                   </div>
 
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {techStack.trustedApps.map((app, idx) => (
+                    {trustedApps.map((app, idx) => (
                       <div
                         key={idx}
                         className="flex items-center gap-2.5 rounded-xl border border-[#e6dcc8] bg-[#faf7f2] p-2.5 text-xs"
@@ -658,9 +754,9 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                             type="text"
                             value={app.name}
                             onChange={(e) => {
-                              const next = [...techStack.trustedApps];
+                              const next = [...trustedApps];
                               next[idx] = { ...next[idx], name: e.target.value };
-                              setTechStack({ ...techStack, trustedApps: next });
+                              setTrustedApps(next);
                             }}
                             placeholder="App name"
                             className="w-full rounded border border-[#d6cfc2] bg-white px-2 py-1 font-semibold"
@@ -670,9 +766,9 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                               type="text"
                               value={app.src}
                               onChange={(e) => {
-                                const next = [...techStack.trustedApps];
+                                const next = [...trustedApps];
                                 next[idx] = { ...next[idx], src: e.target.value };
-                                setTechStack({ ...techStack, trustedApps: next });
+                                setTrustedApps(next);
                               }}
                               placeholder="/icon.svg or URL"
                               className="min-w-0 flex-1 rounded border border-[#d6cfc2] bg-white px-2 py-1 text-[11px]"
@@ -695,9 +791,9 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                               type="checkbox"
                               checked={Boolean(app.invertToLight)}
                               onChange={(e) => {
-                                const next = [...techStack.trustedApps];
+                                const next = [...trustedApps];
                                 next[idx] = { ...next[idx], invertToLight: e.target.checked };
-                                setTechStack({ ...techStack, trustedApps: next });
+                                setTrustedApps(next);
                               }}
                             />
                             <span>{isVi ? 'Đảo màu sáng (cho icon đen)' : 'Invert to light'}</span>
@@ -720,12 +816,7 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              setTechStack({
-                                ...techStack,
-                                trustedApps: techStack.trustedApps.filter((_, i) => i !== idx),
-                              })
-                            }
+                            onClick={() => setTrustedApps((prev) => prev.filter((_, i) => i !== idx))}
                             className="rounded p-1 text-red-600 hover:bg-red-50"
                           >
                             <Trash2 size={12} />
@@ -737,6 +828,9 @@ export default function AdminDashboard({ locale, adminEmail, onLogout }: AdminDa
                 </section>
               </>
             )}
+
+            {/* TAB 4: PROJECTS */}
+            {tab === 'projects' && <ProjectsTab locale={locale} onStatus={setStatusMsg} />}
           </div>
         )}
       </div>
