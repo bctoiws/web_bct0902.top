@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Locale } from '../../i18n/config';
 import { SUPPORTED_LOCALES } from '../../i18n/config';
-import { getLocalizedPath, switchLocalePath, t } from '../../i18n/utils';
+import { switchLocalePath, t } from '../../i18n/utils';
 
 export interface SocialItem {
   name: string;
@@ -29,7 +29,6 @@ export interface EmbroideredCurtainResult {
   regions: CurtainHitRegion[];
 }
 
-// Deterministic PRNG so embroidery stitches stay consistent across redraws
 function createRng(seed = 9022026) {
   let s = seed >>> 0;
   return () => {
@@ -42,11 +41,6 @@ function clampByte(v: number): number {
   return v < 0 ? 0 : v > 255 ? 255 : v | 0;
 }
 
-/**
- * Generates high-resolution PBR maps (Albedo, Normal, Roughness) for a sheer linen curtain
- * with physical hand-embroidered relief (backstitch, satin stitch, long-and-short stitch,
- * French knots, seed stitches, needle puncture holes, fabric puckering, and thread sheen).
- */
 export function createEmbroideredCurtainMaps(
   locale: Locale,
   socials: SocialItem[],
@@ -67,7 +61,6 @@ export function createEmbroideredCurtainMaps(
   const heightField = new Float32Array(W * H);
   const roughData = new Uint8Array(W * H * 4);
 
-  // 1. Natural Sheer Linen Curtain Base (organic slub weave, NO uniform CSS/pixel grid)
   const baseImg = ctx.createImageData(W, H);
   const bData = baseImg.data;
   for (let y = 0; y < H; y++) {
@@ -80,11 +73,10 @@ export function createEmbroideredCurtainMaps(
       const weave = (warpWave * 0.55 + weftWave * 0.45) * 0.06;
       const grain = (rand() - 0.5) * 7 + weftSlub * 0.4;
 
-      // Warm charcoal-taupe sheer linen
       bData[p4] = clampByte(34 + weave * 28 + grain);
       bData[p4 + 1] = clampByte(26 + weave * 24 + grain);
       bData[p4 + 2] = clampByte(23 + weave * 20 + grain);
-      // Semi-sheer alpha with natural fiber density variation
+
       bData[p4 + 3] = clampByte(132 + weave * 42 + grain * 0.8);
 
       heightField[idx] = 0.14 + weave * 0.9 + (rand() - 0.5) * 0.015;
@@ -97,7 +89,6 @@ export function createEmbroideredCurtainMaps(
   }
   ctx.putImageData(baseImg, 0, 0);
 
-  // Helper: stamp fabric tension puckering around an embroidery zone into heightField
   const addFabricPuckering = (cx: number, cy: number, rx: number, ry: number, strength = 0.055) => {
     const xMin = Math.max(0, Math.floor(cx - rx * 1.25));
     const xMax = Math.min(W - 1, Math.ceil(cx + rx * 1.25));
@@ -118,7 +109,6 @@ export function createEmbroideredCurtainMaps(
     }
   };
 
-  // Helper: stamp a single physical 3D embroidery stitch into albedo, heightField & roughData
   const drawPhysicalStitch = (
     x0: number,
     y0: number,
@@ -140,13 +130,11 @@ export function createEmbroideredCurtainMaps(
     const mx = (x0 + x1) * 0.5 + nx * bow;
     const my = (y0 + y1) * 0.5 + ny * bow;
 
-    // Slight per-stitch thread color variation
     const toneShift = (rand() - 0.5) * 20;
     const tr = clampByte(rgb[0] + toneShift);
     const tg = clampByte(rgb[1] + toneShift * 0.9);
     const tb = clampByte(rgb[2] + toneShift * 0.75);
 
-    // 1. Soft contact shadow on fabric underneath the raised stitch
     const shadowAlpha = widthPx < 1.8 * scale ? 0.24 : 0.38;
     ctx.save();
     ctx.strokeStyle = `rgba(8, 5, 4, ${shadowAlpha})`;
@@ -157,7 +145,6 @@ export function createEmbroideredCurtainMaps(
     ctx.quadraticCurveTo(mx + 0.8 * scale, my + 1.2 * scale, x1 + 0.8 * scale, y1 + 1.2 * scale);
     ctx.stroke();
 
-    // 2. Main thread body (darker edge shading)
     ctx.strokeStyle = `rgb(${clampByte(tr * 0.74)}, ${clampByte(tg * 0.74)}, ${clampByte(tb * 0.74)})`;
     ctx.lineWidth = widthPx;
     ctx.beginPath();
@@ -165,15 +152,18 @@ export function createEmbroideredCurtainMaps(
     ctx.quadraticCurveTo(mx, my, x1, y1);
     ctx.stroke();
 
-    // 3. Cylindrical silk sheen highlight along center of the thread
     ctx.strokeStyle = `rgb(${clampByte(tr * 1.12)}, ${clampByte(tg * 1.1)}, ${clampByte(tb * 1.06)})`;
     ctx.lineWidth = Math.max(0.7, widthPx * 0.46);
     ctx.beginPath();
     ctx.moveTo(x0 - nx * widthPx * 0.08, y0 - ny * widthPx * 0.08);
-    ctx.quadraticCurveTo(mx - nx * widthPx * 0.08, my - ny * widthPx * 0.08, x1 - nx * widthPx * 0.08, y1 - ny * widthPx * 0.08);
+    ctx.quadraticCurveTo(
+      mx - nx * widthPx * 0.08,
+      my - ny * widthPx * 0.08,
+      x1 - nx * widthPx * 0.08,
+      y1 - ny * widthPx * 0.08,
+    );
     ctx.stroke();
 
-    // 4. Occasional ultra-fine stray fuzz fiber at edge (subtle, never blurry)
     if (rand() < 0.16 && widthPx >= 1.6) {
       const fSide = rand() < 0.5 ? 1 : -1;
       const fx = mx + nx * widthPx * 0.5 * fSide;
@@ -186,7 +176,6 @@ export function createEmbroideredCurtainMaps(
       ctx.stroke();
     }
 
-    // 5. Tiny needle puncture holes at entry/exit points
     if (withPinhole) {
       const holeR = Math.max(0.6, widthPx * 0.28);
       ctx.fillStyle = 'rgba(10, 6, 4, 0.65)';
@@ -197,7 +186,6 @@ export function createEmbroideredCurtainMaps(
     }
     ctx.restore();
 
-    // 6. Stamp raised cylindrical height + glossy silk roughness into heightField & roughData
     const steps = Math.max(4, Math.ceil(len * 1.4));
     const halfW = widthPx * 0.62;
     const rCeil = Math.ceil(halfW + 1);
@@ -206,7 +194,7 @@ export function createEmbroideredCurtainMaps(
       const inv = 1 - tParam;
       const px = inv * inv * x0 + 2 * inv * tParam * mx + tParam * tParam * x1;
       const py = inv * inv * y0 + 2 * inv * tParam * my + tParam * tParam * y1;
-      const endTaper = Math.sin(tParam * Math.PI); // rounded needle-dip taper at ends
+      const endTaper = Math.sin(tParam * Math.PI);
 
       const ix0 = Math.max(0, Math.floor(px - rCeil));
       const ix1 = Math.min(W - 1, Math.ceil(px + rCeil));
@@ -245,7 +233,6 @@ export function createEmbroideredCurtainMaps(
     }
   };
 
-  // Backstitch / Couching along an arbitrary polyline
   const drawBackstitchPath = (
     points: Array<[number, number]>,
     stitchLen: number,
@@ -289,8 +276,13 @@ export function createEmbroideredCurtainMaps(
     }
   };
 
-  // Rounded-rect polyline generator for backstitched borders
-  const sampleRoundedRect = (x: number, y: number, w: number, h: number, r: number): Array<[number, number]> => {
+  const sampleRoundedRect = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+  ): Array<[number, number]> => {
     const rr = Math.min(r, w / 2, h / 2);
     const pts: Array<[number, number]> = [];
     const arc = (cx: number, cy: number, a0: number, a1: number) => {
@@ -308,7 +300,6 @@ export function createEmbroideredCurtainMaps(
     return pts;
   };
 
-  // French Knot (coiled raised dot)
   const drawFrenchKnot = (cx: number, cy: number, radius: number, rgb: [number, number, number]) => {
     for (let i = 0; i < 3; i++) {
       const a0 = (i * Math.PI * 2) / 3 + rand() * 0.3;
@@ -326,7 +317,6 @@ export function createEmbroideredCurtainMaps(
     }
   };
 
-  // Long-and-Short / Satin Stitch fill inside an arbitrary alpha mask (with per-region stitch angle!)
   const embroiderMaskRegion = (
     maskCanvas: HTMLCanvasElement,
     boxX: number,
@@ -362,7 +352,6 @@ export function createEmbroideredCurtainMaps(
 
     addFabricPuckering(boxX + boxW * 0.5, boxY + boxH * 0.5, boxW * 0.52, boxH * 0.58, 0.045);
 
-    // Scan lines perpendicular to stitch direction -> fill interior runs with long-and-short stitches
     for (let u = -diag; u <= diag; u += spacing) {
       let inRun = false;
       let runStart = -diag;
@@ -378,17 +367,22 @@ export function createEmbroideredCurtainMaps(
           const runEnd = v - 1.5;
           const runLen = runEnd - runStart;
           if (runLen >= 1.5) {
-            // Break long runs into staggered long-and-short stitches
             let cur = runStart;
             const stagger = (rand() - 0.35) * stitchLen * 0.45;
             while (cur < runEnd) {
-              const seg = Math.min(runEnd - cur, stitchLen * (0.65 + rand() * 0.55) + (cur === runStart ? Math.max(0, stagger) : 0));
+              const seg = Math.min(
+                runEnd - cur,
+                stitchLen * (0.65 + rand() * 0.55) + (cur === runStart ? Math.max(0, stagger) : 0),
+              );
               const sx0 = boxX + cx + perpX * u + dirX * cur;
               const sy0 = boxY + cy + perpY * u + dirY * cur;
               const sx1 = boxX + cx + perpX * u + dirX * (cur + seg);
               const sy1 = boxY + cy + perpY * u + dirY * (cur + seg);
-              // Blend 2-3 thread colors smoothly along position + jitter
-              const gradT = Math.max(0, Math.min(0.999, (cur / Math.max(diag, 1) + 0.5) * 0.65 + rand() * 0.25));
+
+              const gradT = Math.max(
+                0,
+                Math.min(0.999, (cur / Math.max(diag, 1) + 0.5) * 0.65 + rand() * 0.25),
+              );
               const cIdx = Math.min(threadColors.length - 1, Math.floor(gradT * threadColors.length));
               drawPhysicalStitch(sx0, sy0, sx1, sy1, stitchWidth, threadColors[cIdx], 0.84, false);
               cur += Math.max(1.2, seg * 0.92);
@@ -398,7 +392,6 @@ export function createEmbroideredCurtainMaps(
       }
     }
 
-    // Crisp raised backstitch border around edge pixels of the mask
     if (withOutline) {
       const edgeStep = Math.max(2, Math.round(stitchWidth * 1.35));
       for (let ly = 1; ly < mh - 1; ly += edgeStep) {
@@ -430,7 +423,6 @@ export function createEmbroideredCurtainMaps(
     }
   };
 
-  // Helper: Embroider text using real directional satin stitches + backstitch contour
   const drawEmbroideredText = (
     text: string,
     x: number,
@@ -486,7 +478,6 @@ export function createEmbroideredCurtainMaps(
     );
   };
 
-  // --- LAYOUT & REGIONS (1:1 with UV hit-testing in 2048x1024 space) ---
   const regions: CurtainHitRegion[] = [];
   const padX = 150 * scale;
   const creamThreads: Array<[number, number, number]> = [
@@ -505,15 +496,31 @@ export function createEmbroideredCurtainMaps(
     [254, 215, 170],
   ];
 
-  // Top & bottom couching seams + seed-stitch floral accents
-  drawBackstitchPath([[padX, 175 * scale], [W - padX, 175 * scale]], 14 * scale, 2.4 * scale, [254, 243, 199], true);
-  drawBackstitchPath([[padX, 770 * scale], [W - padX, 770 * scale]], 14 * scale, 2.4 * scale, [254, 243, 199], true);
+  drawBackstitchPath(
+    [
+      [padX, 175 * scale],
+      [W - padX, 175 * scale],
+    ],
+    14 * scale,
+    2.4 * scale,
+    [254, 243, 199],
+    true,
+  );
+  drawBackstitchPath(
+    [
+      [padX, 770 * scale],
+      [W - padX, 770 * scale],
+    ],
+    14 * scale,
+    2.4 * scale,
+    [254, 243, 199],
+    true,
+  );
   for (let fx = padX + 40 * scale; fx < W - padX; fx += 260 * scale) {
     drawFrenchKnot(fx, 175 * scale, 2.6 * scale, [251, 146, 60]);
     drawFrenchKnot(fx + 110 * scale, 770 * scale, 2.6 * scale, [251, 146, 60]);
   }
 
-  // Brand emblem (left): embroidered hoop + /logobct.png sewn patch + embroidered BCT0902
   const brandPts = sampleRoundedRect(padX, 76 * scale, 236 * scale, 68 * scale, 34 * scale);
   drawBackstitchPath(brandPts, 11 * scale, 2.4 * scale, [253, 186, 116], false);
   addFabricPuckering(padX + 118 * scale, 110 * scale, 130 * scale, 45 * scale, 0.04);
@@ -549,7 +556,6 @@ export function createEmbroideredCurtainMaps(
     0.75,
   );
 
-  // Center Navigation Items removed (all sections now live inside the 3D room)
   const navItems: Array<{ key: string; action: CurtainHitRegion['action'] }> = [];
 
   ctx.font = `600 ${25 * scale}px "Chakra Petch", "Inter", sans-serif`;
@@ -562,7 +568,13 @@ export function createEmbroideredCurtainMaps(
     const bw = navWidths[idx];
     const bh = 60 * scale;
     const by = 80 * scale;
-    drawBackstitchPath(sampleRoundedRect(navX, by, bw, bh, 30 * scale), 10 * scale, 2.3 * scale, [254, 243, 199], false);
+    drawBackstitchPath(
+      sampleRoundedRect(navX, by, bw, bh, 30 * scale),
+      10 * scale,
+      2.3 * scale,
+      [254, 243, 199],
+      false,
+    );
     drawEmbroideredText(
       t(locale, item.key),
       navX + bw / 2,
@@ -585,12 +597,17 @@ export function createEmbroideredCurtainMaps(
     navX += bw + navGap;
   });
 
-  // VI / EN Switcher (stitched frame + long-and-short satin embroidered active pill)
   const langBoxW = 156 * scale;
   const langBoxH = 60 * scale;
   const langBoxX = W - padX - langBoxW;
   const langBoxY = 80 * scale;
-  drawBackstitchPath(sampleRoundedRect(langBoxX, langBoxY, langBoxW, langBoxH, 30 * scale), 10 * scale, 2.2 * scale, [254, 243, 199], false);
+  drawBackstitchPath(
+    sampleRoundedRect(langBoxX, langBoxY, langBoxW, langBoxH, 30 * scale),
+    10 * scale,
+    2.2 * scale,
+    [254, 243, 199],
+    false,
+  );
 
   SUPPORTED_LOCALES.forEach((loc, idx) => {
     const lw = 70 * scale;
@@ -599,7 +616,13 @@ export function createEmbroideredCurtainMaps(
     const ly = langBoxY + 6 * scale;
     const isActive = loc === locale;
     if (isActive) {
-      drawBackstitchPath(sampleRoundedRect(lx, ly, lw, lh, 24 * scale), 8 * scale, 2.4 * scale, [251, 146, 60], false);
+      drawBackstitchPath(
+        sampleRoundedRect(lx, ly, lw, lh, 24 * scale),
+        8 * scale,
+        2.4 * scale,
+        [251, 146, 60],
+        false,
+      );
     }
     drawEmbroideredText(
       loc.toUpperCase(),
@@ -622,13 +645,18 @@ export function createEmbroideredCurtainMaps(
     });
   });
 
-  // Center Hero Embroidery
   const greeting = t(locale, 'hero.greeting');
   ctx.font = `600 ${24 * scale}px "Fira Code", ui-monospace, monospace`;
   const greetW = ctx.measureText(greeting).width + 68 * scale;
   const gx = (W - greetW) / 2;
   const gy = 300 * scale;
-  drawBackstitchPath(sampleRoundedRect(gx, gy, greetW, 56 * scale, 28 * scale), 10 * scale, 2.2 * scale, [253, 186, 116], false);
+  drawBackstitchPath(
+    sampleRoundedRect(gx, gy, greetW, 56 * scale, 28 * scale),
+    10 * scale,
+    2.2 * scale,
+    [253, 186, 116],
+    false,
+  );
   drawFrenchKnot(gx + 18 * scale, gy + 28 * scale, 2.5 * scale, [234, 88, 12]);
   drawFrenchKnot(gx + greetW - 18 * scale, gy + 28 * scale, 2.5 * scale, [234, 88, 12]);
   drawEmbroideredText(
@@ -643,7 +671,6 @@ export function createEmbroideredCurtainMaps(
     1.05,
   );
 
-  // Main Hero Title: thick directional satin-stitched Chakra Petch embroidery
   drawEmbroideredText(
     t(locale, 'hero.title'),
     W / 2,
@@ -656,7 +683,6 @@ export function createEmbroideredCurtainMaps(
     0.82,
   );
 
-  // Subtitle
   drawEmbroideredText(
     t(locale, 'hero.subtitle'),
     W / 2,
@@ -669,7 +695,6 @@ export function createEmbroideredCurtainMaps(
     0.96,
   );
 
-  // Social Icons at bottom-left (padX) — embroidered rings + satin-stitched vector emblems
   const visibleSocials = socials.slice(0, 6);
   const socSize = 72 * scale;
   const socGap = 22 * scale;
@@ -693,31 +718,69 @@ export function createEmbroideredCurtainMaps(
 
     const lower = name.toLowerCase();
     if (lower.includes('facebook')) {
-      mctx.fill(new Path2D('M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z'));
+      mctx.fill(
+        new Path2D(
+          'M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z',
+        ),
+      );
     } else if (lower.includes('github')) {
-      mctx.fill(new Path2D('M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z'));
+      mctx.fill(
+        new Path2D(
+          'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z',
+        ),
+      );
     } else if (lower.includes('telegram')) {
-      mctx.fill(new Path2D('M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z'));
+      mctx.fill(
+        new Path2D(
+          'M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z',
+        ),
+      );
     } else if (lower.includes('youtube')) {
-      mctx.fill(new Path2D('M21.582 6.186a2.506 2.506 0 0 0-1.762-1.77C18.265 4 12 4 12 4s-6.265 0-7.82.416a2.506 2.506 0 0 0-1.762 1.77C2 7.75 2 12 2 12s0 4.25.418 5.814a2.506 2.506 0 0 0 1.762 1.77C5.735 20 12 20 12 20s6.265 0 7.82-.416a2.506 2.506 0 0 0 1.762-1.77C22 16.25 22 12 22 12s0-4.25-.418-5.814zM10 15.464V8.536L16 12l-6 3.464z'));
+      mctx.fill(
+        new Path2D(
+          'M21.582 6.186a2.506 2.506 0 0 0-1.762-1.77C18.265 4 12 4 12 4s-6.265 0-7.82.416a2.506 2.506 0 0 0-1.762 1.77C2 7.75 2 12 2 12s0 4.25.418 5.814a2.506 2.506 0 0 0 1.762 1.77C5.735 20 12 20 12 20s6.265 0 7.82-.416a2.506 2.506 0 0 0 1.762-1.77C22 16.25 22 12 22 12s0-4.25-.418-5.814zM10 15.464V8.536L16 12l-6 3.464z',
+        ),
+      );
     } else if (lower.includes('linkedin')) {
-      mctx.fill(new Path2D('M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z'));
+      mctx.fill(
+        new Path2D(
+          'M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z',
+        ),
+      );
     } else if (lower.includes('instagram')) {
       mctx.stroke(new Path2D('M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z'));
       mctx.stroke(new Path2D('M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z'));
     } else if (lower.includes('tiktok')) {
-      mctx.fill(new Path2D('M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z'));
+      mctx.fill(
+        new Path2D(
+          'M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z',
+        ),
+      );
     } else if (lower === 'x' || lower.includes('twitter')) {
-      mctx.fill(new Path2D('M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z'));
+      mctx.fill(
+        new Path2D(
+          'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z',
+        ),
+      );
     } else if (lower.includes('mail')) {
-      mctx.stroke(new Path2D('M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z'));
+      mctx.stroke(
+        new Path2D('M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z'),
+      );
       mctx.stroke(new Path2D('M22 6l-10 7L2 6'));
     } else if (lower.includes('globe') || lower.includes('web')) {
       mctx.stroke(new Path2D('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'));
       mctx.stroke(new Path2D('M2 12h20'));
-      mctx.stroke(new Path2D('M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'));
+      mctx.stroke(
+        new Path2D(
+          'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+        ),
+      );
     } else {
-      mctx.stroke(new Path2D('M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'));
+      mctx.stroke(
+        new Path2D(
+          'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',
+        ),
+      );
     }
     mctx.restore();
 
@@ -763,7 +826,6 @@ export function createEmbroideredCurtainMaps(
     socX += socSize + socGap;
   });
 
-  // 2. Compute Tangent-Space Normal Map from physical heightField via Sobel operator
   const normalData = new Uint8Array(W * H * 4);
   const bumpStrength = 6.5;
   for (let y = 0; y < H; y++) {

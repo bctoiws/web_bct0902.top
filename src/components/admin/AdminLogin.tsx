@@ -9,9 +9,6 @@ interface AdminLoginProps {
   locale: Locale;
 }
 
-/**
- * Ultra-lightweight Admin-only sign-in card (no guest registration or password reset flows).
- */
 export default function AdminLogin({ locale }: AdminLoginProps) {
   const isVi = locale === 'vi';
   const [email, setEmail] = useState('');
@@ -35,9 +32,7 @@ export default function AdminLogin({ locale }: AdminLoginProps) {
     setError('');
     if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
       setError(
-        isVi
-          ? 'Email không thuộc quyền quản trị.'
-          : 'This email is not authorized for admin access.',
+        isVi ? 'Email không thuộc quyền quản trị.' : 'This email is not authorized for admin access.',
       );
       return;
     }

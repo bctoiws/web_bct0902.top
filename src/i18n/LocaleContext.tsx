@@ -24,10 +24,6 @@ export interface LocaleProviderProps {
   children: React.ReactNode;
 }
 
-/**
- * Provides active locale and translation helpers backed by src/i18n/utils.ts
- * for React islands and legacy React components.
- */
 export function LocaleProvider({ locale = DEFAULT_LOCALE, children }: LocaleProviderProps) {
   const [currentLocale, setCurrentLocale] = useState<Locale>(locale);
 
@@ -43,7 +39,9 @@ export function LocaleProvider({ locale = DEFAULT_LOCALE, children }: LocaleProv
         const match = window.location.pathname.match(/^\/(vi|en)(\/.*)?$/);
         if (match) {
           const rest = match[2] || '/';
-          window.location.assign(`/${next}${rest === '/' ? '/' : rest}${window.location.search}${window.location.hash}`);
+          window.location.assign(
+            `/${next}${rest === '/' ? '/' : rest}${window.location.search}${window.location.hash}`,
+          );
         }
       }
     }
@@ -55,7 +53,7 @@ export function LocaleProvider({ locale = DEFAULT_LOCALE, children }: LocaleProv
   );
 
   const tRaw = useCallback(
-    <T = unknown>(key: string) => translateRaw<T>(currentLocale, key),
+    <T = unknown,>(key: string) => translateRaw<T>(currentLocale, key),
     [currentLocale],
   );
 
@@ -67,9 +65,6 @@ export function LocaleProvider({ locale = DEFAULT_LOCALE, children }: LocaleProv
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
-/**
- * Access current locale, setLocale, and translation helpers (t, tRaw).
- */
 export function useLocale(): LocaleContextValue {
   const ctx = useContext(LocaleContext);
   if (ctx) return ctx;
@@ -79,6 +74,6 @@ export function useLocale(): LocaleContextValue {
     locale: fallbackLocale,
     setLocale: () => {},
     t: (key: string, vars?: Record<string, string | number>) => translate(fallbackLocale, key, vars),
-    tRaw: <T = unknown>(key: string) => translateRaw<T>(fallbackLocale, key),
+    tRaw: <T = unknown,>(key: string) => translateRaw<T>(fallbackLocale, key),
   };
 }

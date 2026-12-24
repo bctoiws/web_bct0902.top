@@ -149,7 +149,7 @@ export const DEFAULT_TRUSTED_APPS: TrustedAppConfig[] = [
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#f8f4ec"><path d="M24 22.525H0L12 1.475L24 22.525Z"/></svg>',
     ),
   },
-  { name: 'Linux', src: '/Linux.svg' },
+  { name: 'Linux', src: '/Linux.webp' },
   {
     name: 'Photoshop',
     src: svgDataUrl(

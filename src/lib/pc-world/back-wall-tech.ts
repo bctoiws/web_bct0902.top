@@ -15,10 +15,6 @@ function hash2D(x: number, y: number): number {
   return n - Math.floor(n);
 }
 
-/**
- * Generates realistic kiln-fired red-brown brick PBR maps (albedo + Sobel normal + roughness)
- * shared across all 3 brick walls (left, right, and +X back wall) so color, grain, and mortar depth match 100%.
- */
 export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
   const W = 1024;
   const H = 512;
@@ -53,7 +49,6 @@ export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
     const mortarHalf = 2.6;
     const bevelW = 3.8;
 
-    // Realistic earthy kiln-fired terracotta palette [r, g, b]
     const palette: Array<[number, number, number]> = [
       [132, 58, 48],
       [118, 50, 42],
@@ -85,7 +80,6 @@ export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
         const hIdx = y * W + x;
 
         if (edgeDist < mortarHalf) {
-          // Recessed dark warm-umber mortar so white/cream wall text stays crisp
           const grit = (fineNoise - 0.5) * 12 + (coarseNoise - 0.5) * 8;
           ad[idx] = Math.max(0, Math.min(255, 64 + grit));
           ad[idx + 1] = Math.max(0, Math.min(255, 38 + grit * 0.8));
@@ -100,7 +94,6 @@ export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
 
           heightBuf[hIdx] = 0.14 + fineNoise * 0.08;
         } else {
-          // Brick face with natural firing variation & clay grain
           const brickSeed = hash2D(cIdx + rIdx * 31, rIdx * 17);
           const pal = palette[Math.floor(brickSeed * palette.length) % palette.length];
           const shade = 0.9 + brickSeed * 0.18;
@@ -119,8 +112,7 @@ export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
           rd[idx + 2] = rough;
           rd[idx + 3] = 255;
 
-          heightBuf[hIdx] =
-            0.22 + 0.64 * bevelT + (fineNoise - 0.5) * 0.09 + (coarseNoise - 0.5) * 0.06;
+          heightBuf[hIdx] = 0.22 + 0.64 * bevelT + (fineNoise - 0.5) * 0.09 + (coarseNoise - 0.5) * 0.06;
         }
       }
     }
@@ -128,7 +120,6 @@ export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
     actx.putImageData(albedoImg, 0, 0);
     rctx.putImageData(roughImg, 0, 0);
 
-    // Sobel tangent-space normal map from heightBuf
     const normalImg = nctx.createImageData(W, H);
     const nd = normalImg.data;
     const strength = 2.6;
@@ -194,10 +185,6 @@ export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
   return { albedoTex, normalTex, roughnessTex };
 }
 
-/**
- * Renders < Tech_Stack /> typography and real SVG app logos directly onto a transparent
- * canvas so it sits naturally on the brick back wall without layered boards or card boxes.
- */
 export function createTechStackWallTexture(
   locale: Locale,
   maxAnisotropy = 4,
@@ -226,7 +213,6 @@ export function createTechStackWallTexture(
 
     ctx.clearRect(0, 0, W, H);
 
-    // Soft wall-paint shadow so text & logos pop directly over textured brick
     ctx.shadowColor = 'rgba(15, 8, 6, 0.78)';
     ctx.shadowBlur = 10;
     ctx.shadowOffsetX = 0;
@@ -234,9 +220,7 @@ export function createTechStackWallTexture(
 
     const heading = locale === 'vi' ? '< Công_Nghệ />' : '< Tech_Stack />';
     const subtitle =
-      locale === 'vi'
-        ? 'KỸ NĂNG CỐT LÕI & ỨNG DỤNG TIN DÙNG'
-        : 'CORE SKILLS & TRUSTED WORKFLOW APPS';
+      locale === 'vi' ? 'KỸ NĂNG CỐT LÕI & ỨNG DỤNG TIN DÙNG' : 'CORE SKILLS & TRUSTED WORKFLOW APPS';
 
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
@@ -248,7 +232,6 @@ export function createTechStackWallTexture(
     ctx.fillStyle = '#f5c26b';
     ctx.fillText(subtitle, 100, 154);
 
-    // Clean painted accent line
     ctx.strokeStyle = 'rgba(245, 194, 107, 0.5)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -264,7 +247,6 @@ export function createTechStackWallTexture(
     groups.forEach((group, idx) => {
       const cx = marginX + idx * (colW + colGap);
 
-      // Painted accent bar (no card box)
       ctx.fillStyle = group.accent || '#fb923c';
       ctx.fillRect(cx, colY, 64, 5);
 
@@ -280,7 +262,6 @@ export function createTechStackWallTexture(
       });
     });
 
-    // Bottom section: Real App Logos painted directly on brick
     const logosHeaderY = 560;
     ctx.strokeStyle = 'rgba(250, 246, 238, 0.28)';
     ctx.lineWidth = 2;
@@ -323,13 +304,7 @@ export function createTechStackWallTexture(
         if (app.invertToLight) {
           ctx.filter = 'brightness(0) invert(0.96)';
         }
-        ctx.drawImage(
-          cached,
-          centerX - dw / 2,
-          topY + (iconSize - dh) / 2,
-          dw,
-          dh,
-        );
+        ctx.drawImage(cached, centerX - dw / 2, topY + (iconSize - dh) / 2, dw, dh);
         ctx.restore();
       }
 
@@ -343,7 +318,6 @@ export function createTechStackWallTexture(
     tex.needsUpdate = true;
   };
 
-  // Preload SVG/image logos and redraw as they finish
   if (typeof Image !== 'undefined') {
     for (const app of trustedApps) {
       if (!app.src) continue;
@@ -351,7 +325,7 @@ export function createTechStackWallTexture(
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => drawContent();
-        img.src = app.src;
+        img.src = app.src === '/Linux.svg' ? '/Linux.webp' : app.src;
         logoImageCache.set(app.src, img);
       }
     }

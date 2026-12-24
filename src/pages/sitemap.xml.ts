@@ -3,9 +3,7 @@ import { SUPPORTED_LOCALES } from '../i18n/config';
 
 const SITE_URL = 'https://bct0902.top';
 
-const PUBLIC_PATHS = [
-  '/',
-];
+const PUBLIC_PATHS = ['/'];
 
 export const GET: APIRoute = () => {
   const urls = PUBLIC_PATHS.flatMap((path) =>

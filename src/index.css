@@ -18,11 +18,11 @@
   --success: #10b981;
   --danger: #ef4444;
 
-  --color-social-facebook: #1877F2;
+  --color-social-facebook: #1877f2;
   --color-social-github: #0f172a;
-  --color-social-youtube: #FF0000;
-  --color-social-linkedin: #0A66C2;
-  --color-social-messenger: #0084FF;
+  --color-social-youtube: #ff0000;
+  --color-social-linkedin: #0a66c2;
+  --color-social-messenger: #0084ff;
 
   --font-sans: 'Inter', sans-serif;
   --font-heading: 'Outfit', sans-serif;
@@ -47,10 +47,17 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  transition:
+    background-color var(--transition-normal),
+    color var(--transition-normal);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   font-weight: 700;
   line-height: 1.2;
@@ -62,11 +69,19 @@ a {
   transition: color var(--transition-normal);
 }
 
-button, a, input, select, textarea {
+button,
+a,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--accent-main) !important;
   outline-offset: 3px !important;
 }
@@ -133,7 +148,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transition: all var(--transition-normal);
 }
 
-.btn-primary:active, .btn-secondary:active {
+.btn-primary:active,
+.btn-secondary:active {
   transform: scale(0.97) !important;
 }
 
@@ -156,9 +172,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: var(--accent-main);
 }
 @keyframes logo-glow {
-  0% { box-shadow: 0 0 5px var(--accent-glow); opacity: 0.6; }
-  50% { box-shadow: 0 0 20px var(--accent-glow), 0 0 35px var(--accent-main); opacity: 0.9; }
-  100% { box-shadow: 0 0 5px var(--accent-glow); opacity: 0.6; }
+  0% {
+    box-shadow: 0 0 5px var(--accent-glow);
+    opacity: 0.6;
+  }
+  50% {
+    box-shadow:
+      0 0 20px var(--accent-glow),
+      0 0 35px var(--accent-main);
+    opacity: 0.9;
+  }
+  100% {
+    box-shadow: 0 0 5px var(--accent-glow);
+    opacity: 0.6;
+  }
 }
 
 .logo-glow-effect {
@@ -168,57 +195,55 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .iris-mobile-nav {
-    display: none;
+  display: none;
 }
 
 @media (max-width: 768px) {
-    .iris-mobile-nav {
-        display: flex !important;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 70px;
-        background: var(--bg-secondary);
-        border-top: 1px solid var(--bg-glass-border);
-        z-index: 2500;
-        justify-content: space-around;
-        align-items: center;
-        padding-bottom: env(safe-area-inset-bottom, 10px); 
-    }
+  .iris-mobile-nav {
+    display: flex !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--bg-glass-border);
+    z-index: 2500;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom, 10px);
+  }
 
-    .m-nav-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        color: #555;
-        gap: 0.3rem;
-        flex: 1;
-        text-decoration: none !important;
-        transition: color 0.2s ease;
-        padding: 0.4rem 0;
-    }
+  .m-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #555;
+    gap: 0.3rem;
+    flex: 1;
+    text-decoration: none !important;
+    transition: color 0.2s ease;
+    padding: 0.4rem 0;
+  }
 
-    .m-nav-item.active {
-        color: #ff9a3d;
-    }
+  .m-nav-item.active {
+    color: #ff9a3d;
+  }
 
-    .m-nav-item span {
-        font-size: 0.5rem;
-        font-weight: 800;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
+  .m-nav-item span {
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
 
-    #chronicles {
-        padding-bottom: 90px !important;
-    }
+  #chronicles {
+    padding-bottom: 90px !important;
+  }
 
-    .footer-copyright-text {
-        font-size: 0.6rem !important;
-        white-space: nowrap !important;
-        text-align: center !important;
-    }
+  .footer-copyright-text {
+    font-size: 0.6rem !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
 }
-
-

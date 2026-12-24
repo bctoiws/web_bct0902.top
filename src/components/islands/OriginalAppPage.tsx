@@ -6,7 +6,7 @@ import type { Locale } from '../../i18n/config';
 import AdminLogin from '../admin/AdminLogin';
 
 const AdminDashboard = React.lazy(() => import('../admin/AdminDashboard'));
-const NotFound = React.lazy(() => import('../../pages/NotFound'));
+const NotFound = React.lazy(() => import('../legacy/NotFound'));
 
 function OriginalAppShell({ locale }: { locale: Locale }) {
   const { isAdmin, authLoading, logout, currentUser } = useAuth();

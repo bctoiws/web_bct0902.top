@@ -1,7 +1,6 @@
-import React from 'react';
 import { useConfig } from '../context/ConfigContext';
 import { useAuth } from '../context/AuthContext';
-import Maintenance from '../pages/Maintenance';
+import Maintenance from './legacy/Maintenance';
 
 const PageGuard = ({ pageId, children }) => {
   const { config, loading } = useConfig();

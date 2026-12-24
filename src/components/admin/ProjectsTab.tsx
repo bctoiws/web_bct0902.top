@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { Edit2, FolderGit2, Plus, Save, Trash2, Upload, X } from 'lucide-react';
 import { db } from '../../firebase';
+import { sanitizeSafeUrl } from '../../lib/validation';
 import type { Locale } from '../../i18n/config';
 import {
   fetchShowcaseProjects,
@@ -77,9 +78,7 @@ function clearRoomCache() {
   try {
     window.sessionStorage.removeItem('bct_room_firestore_v2_en');
     window.sessionStorage.removeItem('bct_room_firestore_v2_vi');
-  } catch {
-    // Ignore storage errors
-  }
+  } catch {}
 }
 
 export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
@@ -95,7 +94,10 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
       const items = await fetchShowcaseProjects();
       setProjects(items);
     } catch {
-      onStatus({ ok: false, text: isVi ? 'Không tải được danh sách dự án.' : 'Failed to load projects.' });
+      onStatus({
+        ok: false,
+        text: isVi ? 'Không tải được danh sách dự án.' : 'Failed to load projects.',
+      });
     } finally {
       setLoading(false);
     }
@@ -154,9 +156,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
-      liveUrl: draft.liveUrl.trim(),
-      githubUrl: draft.githubUrl.trim(),
-      downloadUrl: draft.downloadUrl.trim(),
+      liveUrl: sanitizeSafeUrl(draft.liveUrl, false),
+      githubUrl: sanitizeSafeUrl(draft.githubUrl, false),
+      downloadUrl: sanitizeSafeUrl(draft.downloadUrl, false),
       order: Number(draft.order) || 0,
     };
 
@@ -173,7 +175,8 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
     } catch (err) {
       onStatus({
         ok: false,
-        text: (isVi ? 'Lỗi khi lưu dự án: ' : 'Save failed: ') + (err instanceof Error ? err.message : ''),
+        text:
+          (isVi ? 'Lỗi khi lưu dự án: ' : 'Save failed: ') + (err instanceof Error ? err.message : ''),
       });
     } finally {
       setSaving(false);
@@ -226,7 +229,13 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
         >
           <div className="flex items-center justify-between">
             <h3 className="font-[var(--font-heading)] text-sm font-bold text-[#c2410c]">
-              {draft.id ? (isVi ? 'Chỉnh sửa dự án' : 'Edit Project') : isVi ? 'Thêm dự án mới' : 'New Project'}
+              {draft.id
+                ? isVi
+                  ? 'Chỉnh sửa dự án'
+                  : 'Edit Project'
+                : isVi
+                  ? 'Thêm dự án mới'
+                  : 'New Project'}
             </h3>
             <button
               type="button"
@@ -239,7 +248,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold">{isVi ? 'Tên dự án (VI)' : 'Title (VI)'}</label>
+              <label className="mb-1 block font-semibold">
+                {isVi ? 'Tên dự án (VI)' : 'Title (VI)'}
+              </label>
               <input
                 type="text"
                 required
@@ -249,7 +260,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">{isVi ? 'Tên dự án (EN)' : 'Title (EN)'}</label>
+              <label className="mb-1 block font-semibold">
+                {isVi ? 'Tên dự án (EN)' : 'Title (EN)'}
+              </label>
               <input
                 type="text"
                 value={draft.titleEn}
@@ -261,7 +274,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold">{isVi ? 'Mô tả (VI)' : 'Description (VI)'}</label>
+              <label className="mb-1 block font-semibold">
+                {isVi ? 'Mô tả (VI)' : 'Description (VI)'}
+              </label>
               <textarea
                 rows={3}
                 value={draft.description}
@@ -270,7 +285,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold">{isVi ? 'Mô tả (EN)' : 'Description (EN)'}</label>
+              <label className="mb-1 block font-semibold">
+                {isVi ? 'Mô tả (EN)' : 'Description (EN)'}
+              </label>
               <textarea
                 rows={3}
                 value={draft.descriptionEn}
@@ -313,7 +330,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold">{isVi ? 'Ảnh Thumbnail' : 'Thumbnail URL'}</label>
+            <label className="mb-1 block font-semibold">
+              {isVi ? 'Ảnh Thumbnail' : 'Thumbnail URL'}
+            </label>
             <div className="flex flex-wrap items-center gap-2">
               {draft.thumbnail && (
                 <img
@@ -384,7 +403,9 @@ export default function ProjectsTab({ locale, onStatus }: ProjectsTabProps) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#ea580c] px-4 py-2 font-bold text-white hover:bg-[#c2410c] disabled:opacity-60"
             >
               <Save size={14} />
-              <span>{saving ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu dự án' : 'Save Project'}</span>
+              <span>
+                {saving ? (isVi ? 'Đang lưu...' : 'Saving...') : isVi ? 'Lưu dự án' : 'Save Project'}
+              </span>
             </button>
           </div>
         </form>

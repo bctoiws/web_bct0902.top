@@ -15,9 +15,6 @@ interface RoomRemoteModalProps {
   onClose: () => void;
 }
 
-/**
- * Slim handheld physical IR remote popup opened by clicking the 3D remote on the bed.
- */
 export default function RoomRemoteModal({
   open,
   locale,
@@ -52,18 +49,13 @@ export default function RoomRemoteModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Ergonomic Slim Physical Remote Body */}
       <div className="relative flex w-[188px] flex-col items-center rounded-[42px] border border-[#3f3a36] bg-gradient-to-b from-[#2b2724] via-[#1f1c19] to-[#151311] px-4 pb-6 pt-3 text-[#fafaf9] shadow-[0_32px_70px_rgba(0,0,0,0.75),inset_0_2px_2px_rgba(255,255,255,0.14),inset_0_-6px_12px_rgba(0,0,0,0.65)]">
-        {/* Top IR Blaster Window Cap */}
         <div className="h-2.5 w-14 rounded-full border border-[#0c0a09] bg-gradient-to-b from-[#09090b] to-[#27201e] shadow-[inset_0_1px_3px_rgba(255,255,255,0.12)]" />
 
-        {/* Tiny IR Activity LED + Close */}
         <div className="mt-2.5 flex w-full items-center justify-between px-1">
           <span
             className={`h-2 w-2 rounded-full transition-colors ${
-              anyActive
-                ? 'bg-[#fb923c] shadow-[0_0_8px_#fb923c]'
-                : 'bg-[#44403c]'
+              anyActive ? 'bg-[#fb923c] shadow-[0_0_8px_#fb923c]' : 'bg-[#44403c]'
             }`}
           />
           <button
@@ -76,7 +68,6 @@ export default function RoomRemoteModal({
           </button>
         </div>
 
-        {/* Recessed Rubberized Keypad: Ceiling Lamp + Bedside Lamp */}
         <div className="mt-4 grid w-full grid-cols-2 gap-2.5 rounded-2xl border border-[#12100e] bg-[#141210] p-2.5 shadow-[inset_0_3px_8px_rgba(0,0,0,0.8)]">
           <button
             type="button"
@@ -109,7 +100,6 @@ export default function RoomRemoteModal({
           </button>
         </div>
 
-        {/* Lower Tactile Rocker: Motorized Curtain Roll */}
         <div className="mt-3 w-full rounded-2xl border border-[#12100e] bg-[#141210] p-2.5 shadow-[inset_0_3px_8px_rgba(0,0,0,0.8)]">
           <button
             type="button"
@@ -127,7 +117,6 @@ export default function RoomRemoteModal({
           </button>
         </div>
 
-        {/* Molded Brand Engraving */}
         <span className="mt-5 font-[var(--font-mono)] text-[9px] font-bold tracking-[0.28em] text-[#57534e]">
           BCT0902
         </span>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
@@ -6,11 +6,16 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from '../../firebase';
-import { SUPPORTED_LOCALES, type Locale } from '../../i18n/config';
-import { getLocalizedPath, switchLocalePath, t } from '../../i18n/utils';
-import { fetchShowcaseProjects, resolveBilingualText, type ProjectRecord } from '../../lib/firestore-data';
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+import {
+  DEFAULT_SHOWCASE_PROJECTS,
+  fetchChroniclesImages,
+  fetchShowcaseProjects,
+  fetchSiteConfig,
+  resolveBilingualText,
+  type ProjectRecord,
+} from '../../lib/firestore-data';
 import { STORY_BEATS, sampleEntranceCamera, sampleStoryCamera } from '../../lib/pc-world/room-story';
 import {
   createEmbroideredCurtainMaps,
@@ -20,15 +25,17 @@ import { createBrickWallMaps, createTechStackWallTexture } from '../../lib/pc-wo
 import { SpeakerAudioController } from '../../lib/pc-world/speaker-audio';
 import { createHomelabRack } from '../../lib/pc-world/homelab-rack';
 import { createDeskProps } from '../../lib/pc-world/desk-props';
+import { sanitizeSafeUrl } from '../../lib/validation';
 import {
   DEFAULT_SITE_LOGO,
   getDefaultAboutMe,
   type AboutMeConfig,
   type TechStackConfig,
 } from '../../lib/site-config';
-import ChroniclesAlbumModal from '../room/ChroniclesAlbumModal';
-import RoomRemoteModal from '../room/RoomRemoteModal';
-import ProjectDetailModal from './ProjectDetailModal';
+
+const ChroniclesAlbumModal = lazy(() => import('../room/ChroniclesAlbumModal'));
+const RoomRemoteModal = lazy(() => import('../room/RoomRemoteModal'));
+const ProjectDetailModal = lazy(() => import('./ProjectDetailModal'));
 
 interface Props {
   locale: Locale;
@@ -47,90 +54,18 @@ const DEFAULT_SOCIALS: SocialItem[] = [
   { name: 'Messenger', url: 'https://m.me/bct0902' },
 ];
 
-function renderSocialGlyph(name: string) {
-  const key = name.toLowerCase();
-  if (key.includes('facebook')) {
-    return (
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-      </svg>
-    );
-  }
-  if (key.includes('github')) {
-    return (
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7a3.37 3.37 0 0 0-.94 2.58V22" />
-      </svg>
-    );
-  }
-  if (key.includes('youtube')) {
-    return (
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.42a2.78 2.78 0 0 0-1.94 2C1 8.14 1 12 1 12s0 3.86.46 5.58a2.78 2.78 0 0 0 1.94 2c1.72.42 8.6.42 8.6.42s6.88 0 8.6-.42a2.78 2.78 0 0 0 1.94-2C23 15.86 23 12 23 12s0-3.86-.46-5.58z" />
-        <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" />
-      </svg>
-    );
-  }
-  if (key.includes('linkedin')) {
-    return (
-      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-        <rect x="2" y="9" width="4" height="12" />
-        <circle cx="4" cy="4" r="2" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-
-function createBrickTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#4a2b2b';
-  ctx.fillRect(0, 0, 512, 512);
-
-  const rows = 12;
-  const cols = 4;
-  const bh = 512 / rows;
-  const bw = 512 / cols;
-
-  for (let r = 0; r < rows; r++) {
-    const offset = r % 2 === 0 ? 0 : bw / 2;
-    for (let c = -1; c <= cols; c++) {
-      const shade = 58 + ((r * 17 + c * 31) % 24);
-      ctx.fillStyle = `rgb(${shade + 26}, ${shade - 8}, ${shade - 10})`;
-      ctx.fillRect(c * bw + offset + 3, r * bh + 3, bw - 6, bh - 6);
-    }
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3.5, 2.5);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 function createCoderWallTexture(
   locale: Locale,
   anisotropy = 8,
   customAboutMe?: AboutMeConfig,
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 2560;
-  canvas.height = 1536;
+  canvas.width = 1600;
+  canvas.height = 960;
   const ctx = canvas.getContext('2d')!;
-  ctx.scale(1.6, 1.6);
 
   ctx.clearRect(0, 0, 1600, 960);
 
-  // Wall-painted mural title (no box, no glass)
   const titleText = t(locale, 'about.title');
   ctx.textAlign = 'center';
   ctx.font = '700 68px "Chakra Petch", "Outfit", sans-serif';
@@ -141,7 +76,6 @@ function createCoderWallTexture(
   ctx.fillStyle = '#fffbf4';
   ctx.fillText(titleText, 800, 128);
 
-  // Subtle painted underline centered to title width
   const titleHalfW = Math.max(170, ctx.measureText(titleText).width * 0.5);
   ctx.shadowBlur = 5;
   ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
@@ -151,7 +85,6 @@ function createCoderWallTexture(
   ctx.lineTo(800 + titleHalfW, 158);
   ctx.stroke();
 
-  // Subtle painted vertical divider between the two code columns
   ctx.strokeStyle = 'rgba(255, 245, 232, 0.32)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -173,7 +106,8 @@ function createCoderWallTexture(
       return [{ text: line, color: cNum }];
     }
     const tokens: Array<{ text: string; color: string }> = [];
-    const regex = /('[^']*'|"[^"]*"|\b(?:const|let|var|function|return|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*(?=\s*:)|[A-Za-z_$][\w$]*|\s+|[{}[\](),;:=.+/*<>!-]+)/g;
+    const regex =
+      /('[^']*'|"[^"]*"|\b(?:const|let|var|function|return|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*(?=\s*:)|[A-Za-z_$][\w$]*|\s+|[{}[\](),;:=.+/*<>!-]+)/g;
     let match: RegExpExecArray | null;
     while ((match = regex.exec(line)) !== null) {
       const tok = match[0];
@@ -243,14 +177,12 @@ function createBedAlbumTexture(locale: Locale): THREE.CanvasTexture {
   canvas.height = 640;
   const ctx = canvas.getContext('2d')!;
 
-  // Warm cognac leather cover
   const grad = ctx.createLinearGradient(0, 0, 512, 640);
   grad.addColorStop(0, '#8c3617');
   grad.addColorStop(1, '#5c200b');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 640);
 
-  // Subtle stitched / gold-foil border
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 4;
   ctx.strokeRect(32, 32, 448, 576);
@@ -258,14 +190,12 @@ function createBedAlbumTexture(locale: Locale): THREE.CanvasTexture {
   ctx.lineWidth = 1.5;
   ctx.strokeRect(44, 44, 424, 552);
 
-  // Center photo-window emblem
   ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
   ctx.fillRect(106, 150, 300, 210);
   ctx.strokeStyle = '#fcd34d';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(106, 150, 300, 210);
 
-  // Minimal mountain + sun inside emblem
   ctx.fillStyle = '#fb923c';
   ctx.beginPath();
   ctx.arc(325, 210, 24, 0, Math.PI * 2);
@@ -280,7 +210,6 @@ function createBedAlbumTexture(locale: Locale): THREE.CanvasTexture {
   ctx.closePath();
   ctx.fill();
 
-  // Foil title text
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fef3c7';
   ctx.font = '700 38px "Chakra Petch", "Outfit", sans-serif';
@@ -295,38 +224,6 @@ function createBedAlbumTexture(locale: Locale): THREE.CanvasTexture {
   return tex;
 }
 
-function createSunsetLandscapeTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 640;
-  const ctx = canvas.getContext('2d')!;
-
-  const sky = ctx.createLinearGradient(0, 0, 0, 640);
-  sky.addColorStop(0, '#1e1b4b');
-  sky.addColorStop(0.45, '#9d174d');
-  sky.addColorStop(0.75, '#ea580c');
-  sky.addColorStop(1, '#1f2937');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 1024, 640);
-
-  // Mountain silhouettes
-  ctx.fillStyle = '#31102f';
-  ctx.beginPath();
-  ctx.moveTo(0, 640);
-  ctx.lineTo(0, 440);
-  ctx.lineTo(260, 320);
-  ctx.lineTo(510, 430);
-  ctx.lineTo(780, 290);
-  ctx.lineTo(1024, 410);
-  ctx.lineTo(1024, 640);
-  ctx.closePath();
-  ctx.fill();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export default function ModernRoomStory({ locale }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -334,12 +231,13 @@ export default function ModernRoomStory({ locale }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [webglLost, setWebglLost] = useState(false);
   const [socials, setSocials] = useState<SocialItem[]>(DEFAULT_SOCIALS);
   const [siteLogoUrl, setSiteLogoUrl] = useState<string>(DEFAULT_SITE_LOGO);
   const [aboutMeConfig, setAboutMeConfig] = useState<AboutMeConfig | undefined>(undefined);
   const [techStackConfig, setTechStackConfig] = useState<TechStackConfig | undefined>(undefined);
-  const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projects, setProjects] = useState<ProjectRecord[]>(DEFAULT_SHOWCASE_PROJECTS);
+  const [projectsLoading, setProjectsLoading] = useState(false);
   const [chroniclesImages, setChroniclesImages] = useState<string[]>([]);
   const [albumHovered, setAlbumHovered] = useState(false);
   const [remoteHovered, setRemoteHovered] = useState(false);
@@ -415,9 +313,7 @@ export default function ModernRoomStory({ locale }: Props) {
           }
         }
       }
-    } catch {
-      // Ignore storage quota or JSON parse issues
-    }
+    } catch {}
 
     if (cachedFresh) {
       return () => {
@@ -440,64 +336,77 @@ export default function ModernRoomStory({ locale }: Props) {
           CACHE_KEY,
           JSON.stringify({ ...existing, ...patch, ts: Date.now() }),
         );
-      } catch {
-        // Ignore storage errors
-      }
+      } catch {}
     };
 
-    getDoc(doc(db, 'site_config', 'main_config'))
-      .then((snap) => {
-        if (!active || !snap.exists()) return;
-        const data = snap.data();
+    fetchSiteConfig()
+      .then((data) => {
+        if (!active || !data) return;
+        const aboutMeMap = data.aboutMeByLocale as Record<string, AboutMeConfig> | undefined;
+        const techByLocale = data.techStackByLocale as
+          Record<string, { groups?: TechStackConfig['groups'] }> | undefined;
+        const techObj = data.techStack as
+          | { groups?: TechStackConfig['groups']; trustedApps?: TechStackConfig['trustedApps'] }
+          | undefined;
+        const contentObj = data.content as { filmStripImages?: unknown[] } | undefined;
         if (typeof data.siteLogoUrl === 'string' && data.siteLogoUrl.trim()) {
           const logoUrl = data.siteLogoUrl.trim();
           setSiteLogoUrl(logoUrl);
           writeCache({ siteLogoUrl: logoUrl });
         }
-        if (data.aboutMeByLocale?.[locale]) {
-          setAboutMeConfig(data.aboutMeByLocale[locale] as AboutMeConfig);
-          writeCache({ aboutMe: data.aboutMeByLocale[locale] as AboutMeConfig });
+        if (aboutMeMap?.[locale]) {
+          setAboutMeConfig(aboutMeMap[locale]);
+          writeCache({ aboutMe: aboutMeMap[locale] });
         } else if (data.aboutMe && typeof data.aboutMe === 'object' && locale === 'en') {
           setAboutMeConfig(data.aboutMe as AboutMeConfig);
           writeCache({ aboutMe: data.aboutMe as AboutMeConfig });
         }
-        const sharedApps = Array.isArray(data.techStack?.trustedApps)
-          ? data.techStack.trustedApps
-          : undefined;
-        if (data.techStackByLocale?.[locale]?.groups) {
+        const sharedApps = Array.isArray(techObj?.trustedApps) ? techObj.trustedApps : undefined;
+        if (techByLocale?.[locale]?.groups) {
           const localizedTech: TechStackConfig = {
-            groups: data.techStackByLocale[locale].groups,
+            groups: techByLocale[locale].groups!,
             trustedApps: sharedApps || [],
           };
           setTechStackConfig(localizedTech);
           writeCache({ techStack: localizedTech });
-        } else if (data.techStack && typeof data.techStack === 'object' && (locale === 'en' || sharedApps)) {
+        } else if (techObj && (locale === 'en' || sharedApps)) {
           const fallbackTech: TechStackConfig = {
-            groups: locale === 'en' && Array.isArray(data.techStack.groups) ? data.techStack.groups : [],
+            groups: locale === 'en' && Array.isArray(techObj.groups) ? techObj.groups : [],
             trustedApps: sharedApps || [],
           };
           setTechStackConfig(fallbackTech);
           writeCache({ techStack: fallbackTech });
         }
         if (Array.isArray(data.social_links) && data.social_links.length > 0) {
-          const visible = data.social_links
-            .filter((s: { isVisible?: boolean; url?: string }) => {
+          const visible = (
+            data.social_links as Array<{
+              isVisible?: boolean;
+              url?: string;
+              name?: string;
+              icon?: string;
+            }>
+          )
+            .filter((s) => {
               const u = typeof s.url === 'string' ? s.url.trim() : '';
               return s.isVisible !== false && Boolean(u) && u !== '#';
             })
-            .map((s: { name?: string; icon?: string; url: string }) => {
-              const raw = s.url.trim();
-              const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+            .map((s) => {
+              const raw = s.url!.trim();
+              const normalized = sanitizeSafeUrl(
+                /^https?:\/\//i.test(raw) ? raw : raw.includes(':') ? raw : `https://${raw}`,
+                false,
+              );
               return { name: s.name || 'Link', icon: s.icon, url: normalized };
-            });
+            })
+            .filter((s) => Boolean(s.url));
           if (visible.length > 0) {
             setSocials(visible);
             writeCache({ socials: visible });
           }
         }
-        if (Array.isArray(data.content?.filmStripImages) && data.content.filmStripImages.length > 0) {
-          const fallbackUrls = data.content.filmStripImages.filter(
-            (u: unknown): u is string => typeof u === 'string',
+        if (Array.isArray(contentObj?.filmStripImages) && contentObj.filmStripImages.length > 0) {
+          const fallbackUrls = contentObj.filmStripImages.filter(
+            (u): u is string => typeof u === 'string',
           );
           if (fallbackUrls.length > 0) {
             setChroniclesImages((prev) => (prev.length > 0 ? prev : fallbackUrls));
@@ -506,44 +415,22 @@ export default function ModernRoomStory({ locale }: Props) {
       })
       .catch(() => {});
 
-    Promise.all([
-      getDocs(query(collection(db, 'memories'), orderBy('order', 'asc'))),
-      getDoc(doc(db, 'system', 'memories')),
-    ])
-      .then(([memoriesColSnap, memoriesDocSnap]) => {
-        if (!active) return;
-        if (!memoriesColSnap.empty) {
-          const urls = memoriesColSnap.docs
-            .map((d) => d.data()?.url)
-            .filter((u): u is string => typeof u === 'string' && u.length > 0);
-          if (urls.length > 0) {
-            setChroniclesImages(urls);
-            writeCache({ chroniclesImages: urls });
-            return;
-          }
-        }
-        if (memoriesDocSnap.exists()) {
-          const arr = memoriesDocSnap.data()?.filmStripImages;
-          if (Array.isArray(arr)) {
-            const urls = arr.filter((u): u is string => typeof u === 'string' && u.length > 0);
-            if (urls.length > 0) {
-              setChroniclesImages(urls);
-              writeCache({ chroniclesImages: urls });
-            }
-          }
-        }
+    fetchChroniclesImages()
+      .then((urls) => {
+        if (!active || urls.length === 0) return;
+        setChroniclesImages(urls);
+        writeCache({ chroniclesImages: urls });
       })
       .catch(() => {});
 
     fetchShowcaseProjects()
       .then((items) => {
-        if (active) {
+        if (active && items.length > 0) {
           const sliced = items.slice(0, 9);
           setProjects(sliced);
           writeCache({ projects: sliced });
         }
       })
-      .catch(() => {})
       .finally(() => {
         if (active) setProjectsLoading(false);
       });
@@ -634,7 +521,36 @@ export default function ModernRoomStory({ locale }: Props) {
     const container = containerRef.current;
     if (!host || !container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const testCanvas = document.createElement('canvas');
+    const hasWebgl = Boolean(
+      testCanvas.getContext('webgl2') ||
+      testCanvas.getContext('webgl') ||
+      testCanvas.getContext('experimental-webgl'),
+    );
+    if (!hasWebgl) {
+      setWebglLost(true);
+      setLoaded(true);
+      return;
+    }
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch {
+      setWebglLost(true);
+      setLoaded(true);
+      return;
+    }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglLost(true);
+    };
+    const onContextRestored = () => {
+      setWebglLost(false);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     const isMobile = window.innerWidth < 768;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(host.clientWidth, Math.max(host.clientHeight, 1));
@@ -646,7 +562,6 @@ export default function ModernRoomStory({ locale }: Props) {
     renderer.shadowMap.needsUpdate = true;
     host.appendChild(renderer.domElement);
 
-    // CSS3DRenderer overlay for interactive glass-window Menu, Hero & Socials
     const cssRenderer = new CSS3DRenderer();
     cssRenderer.setSize(host.clientWidth, Math.max(host.clientHeight, 1));
     cssRenderer.domElement.style.position = 'absolute';
@@ -704,7 +619,6 @@ export default function ModernRoomStory({ locale }: Props) {
     camera.position.set(startState.pos.x, startState.pos.y, startState.pos.z);
     camera.lookAt(startState.lookAt.x, startState.lookAt.y, startState.lookAt.z);
 
-    // Balanced Indoor Studio + Sunset/Neon Accent Lighting
     const hemi = new THREE.HemisphereLight(0xffedd5, 0x31102f, 1.35);
     scene.add(hemi);
 
@@ -723,7 +637,6 @@ export default function ModernRoomStory({ locale }: Props) {
 
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // 0b. Shared Realistic Brick PBR Maps (left, right, +X back wall) + Direct Wall-Painted < Tech_Stack />
     const sharedBrickMaps = createBrickWallMaps(renderer.capabilities.getMaxAnisotropy());
     const backWallGroup = new THREE.Group();
     backWallGroup.position.set(7.42, 0, 0);
@@ -776,7 +689,6 @@ export default function ModernRoomStory({ locale }: Props) {
       techBoardMat,
     );
 
-    // 1. Load modern_bedroom.glb (768 KB) with local Draco decoder
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('/draco/');
     const gltfLoader = new GLTFLoader();
@@ -784,16 +696,25 @@ export default function ModernRoomStory({ locale }: Props) {
     gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
     let isDisposed = false;
-    let deskPropsTimer = 0;
+    let shadowTimer = 0;
     let deskPropsRequested = false;
     let loadDeskProps: (() => void) | null = null;
+
+    const scheduleShadowUpdate = () => {
+      if (isDisposed || shadowTimer) return;
+      shadowTimer = window.setTimeout(() => {
+        shadowTimer = 0;
+        if (!isDisposed) renderer.shadowMap.needsUpdate = true;
+      }, 80);
+    };
 
     const scheduleDeskProps = () => {
       if (deskPropsRequested || isDisposed) return;
       deskPropsRequested = true;
-      deskPropsTimer = window.setTimeout(() => {
-        if (!isDisposed && loadDeskProps) loadDeskProps();
-      }, 120);
+      if (loadDeskProps)
+        queueMicrotask(() => {
+          if (!isDisposed && loadDeskProps) loadDeskProps();
+        });
     };
 
     gltfLoader.load(
@@ -830,12 +751,10 @@ export default function ModernRoomStory({ locale }: Props) {
             normName.includes('Fire_0') ||
             origMat?.name === 'Fire'
           ) {
-            // Hide original "Chill" neon sign, old floor lamp, old ceiling lamp, and fireplace
             mesh.visible = false;
             return;
           }
           if (normName.includes('Trim_0') || origMat?.name === 'Trim') {
-            // Remove the 2 black ceiling suspension rods (world Y > 2.2) while keeping bed trim
             const geom = mesh.geometry;
             const posAttr = geom.getAttribute('position');
             const index = geom.getIndex();
@@ -859,7 +778,6 @@ export default function ModernRoomStory({ locale }: Props) {
             }
           }
           if (normName.includes('Backdrop') || origMat?.name === 'Backdrop') {
-            // Keep original sunset backdrop; mirror-shift slightly so any left-edge shadow moves out of frame
             if (origMat?.map) {
               origMat.map.wrapS = THREE.MirroredRepeatWrapping;
               origMat.map.offset.x = -0.15;
@@ -915,18 +833,10 @@ export default function ModernRoomStory({ locale }: Props) {
             const mBox = new THREE.Box3().setFromObject(mesh);
             const mCenter = mBox.getCenter(new THREE.Vector3());
             const mSize = mBox.getSize(new THREE.Vector3());
-            albumBasePos.set(
-              mBox.min.x + mSize.x * 0.66,
-              mBox.max.y + 0.002,
-              mCenter.z - 0.34,
-            );
+            albumBasePos.set(mBox.min.x + mSize.x * 0.66, mBox.max.y + 0.002, mCenter.z - 0.34);
             albumGroup.position.copy(albumBasePos);
             albumPinObj.position.set(albumBasePos.x, albumBasePos.y + 0.19, albumBasePos.z);
-            remoteBasePos.set(
-              mBox.min.x + mSize.x * 0.72,
-              mBox.max.y + 0.002,
-              mCenter.z + 0.38,
-            );
+            remoteBasePos.set(mBox.min.x + mSize.x * 0.72, mBox.max.y + 0.002, mCenter.z + 0.38);
             remoteGroup.position.copy(remoteBasePos);
             remotePinObj.position.set(remoteBasePos.x, remoteBasePos.y + 0.17, remoteBasePos.z);
           }
@@ -949,12 +859,15 @@ export default function ModernRoomStory({ locale }: Props) {
       },
     );
 
-    // 1b. Procedural Spiral LED Corner Floor Lamp (0 KB GLB) shifting white <-> warm yellow
     const lampPivot = new THREE.Group();
     lampPivot.position.set(1.03, 0.46, 2.74);
 
     const lampBaseGeo = new THREE.CylinderGeometry(0.22, 0.23, 0.045, 36);
-    const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.45, metalness: 0.6 });
+    const lampPoleMat = new THREE.MeshStandardMaterial({
+      color: 0x18181b,
+      roughness: 0.45,
+      metalness: 0.6,
+    });
     const lampBase = new THREE.Mesh(lampBaseGeo, lampPoleMat);
     lampBase.position.y = 0.0225;
     lampBase.castShadow = true;
@@ -991,7 +904,6 @@ export default function ModernRoomStory({ locale }: Props) {
 
     const lampLedMats: THREE.MeshStandardMaterial[] = [spiralLedMat];
 
-    // Cover baked dark circle from old floor lamp base
     const padGeo = new THREE.CylinderGeometry(0.28, 0.3, 0.012, 32);
     const padMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.2 });
     const pad = new THREE.Mesh(padGeo, padMat);
@@ -1005,11 +917,14 @@ export default function ModernRoomStory({ locale }: Props) {
 
     disposables.push(lampBaseGeo, lampPoleGeo, lampPoleMat, spiralGeo, spiralLedMat, padGeo, padMat);
 
-    // 1c. Procedural Modern Geometric Ceiling Lamp (0 KB GLB)
     const ceilingLampGroup = new THREE.Group();
     ceilingLampGroup.position.set(2.45, 3.695, 0.0);
 
-    const cFrameMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4, metalness: 0.55 });
+    const cFrameMat = new THREE.MeshStandardMaterial({
+      color: 0x18181b,
+      roughness: 0.4,
+      metalness: 0.55,
+    });
     const cLedMat = new THREE.MeshStandardMaterial({
       color: 0xfffbeb,
       emissive: 0xfff7ed,
@@ -1018,7 +933,14 @@ export default function ModernRoomStory({ locale }: Props) {
       toneMapped: false,
     });
 
-    const addCeilingModule = (w: number, d: number, h: number, ox: number, oz: number, yDrop: number) => {
+    const addCeilingModule = (
+      w: number,
+      d: number,
+      h: number,
+      ox: number,
+      oz: number,
+      yDrop: number,
+    ) => {
       const outerGeo = new THREE.BoxGeometry(w, h, d);
       const outer = new THREE.Mesh(outerGeo, cFrameMat);
       outer.position.set(ox, -h / 2 - yDrop, oz);
@@ -1042,7 +964,6 @@ export default function ModernRoomStory({ locale }: Props) {
     ceilingPoint.position.set(2.45, 3.25, 0.0);
     scene.add(ceilingPoint);
 
-    // 1d. Procedural Waterfall U-Desk + Cushioned Block Stool + 4 IT/DIY GLB Models (Right Corner)
     const deskGroup = new THREE.Group();
     const DESK_X = 1.2;
     const DESK_Y = 0.46;
@@ -1052,9 +973,12 @@ export default function ModernRoomStory({ locale }: Props) {
     const DESK_D = 0.72;
     const SLAB_T = 0.055;
 
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x3b2e28, roughness: 0.72, metalness: 0.05 });
+    const woodMat = new THREE.MeshStandardMaterial({
+      color: 0x3b2e28,
+      roughness: 0.72,
+      metalness: 0.05,
+    });
 
-    // Rounded hollow side leg helper (Z-Y plane extruded along X)
     const legShape = new THREE.Shape();
     const hw = DESK_D / 2;
     const rOuter = 0.05;
@@ -1146,7 +1070,7 @@ export default function ModernRoomStory({ locale }: Props) {
           }
         });
         scene.add(obj);
-        renderer.shadowMap.needsUpdate = true;
+        scheduleShadowUpdate();
       });
     };
 
@@ -1168,11 +1092,36 @@ export default function ModernRoomStory({ locale }: Props) {
     speakerAudioRef.current = speakerAudio;
 
     loadDeskProps = () => {
-      placeDeskItem('/models/room/chair.glb', 0.78, { x: DESK_X - 0.14, y: DESK_Y, z: DESK_Z + 0.78 }, Math.PI);
-      placeDeskItem('/models/room/laptop.glb', 0.42, { x: DESK_X - 0.14, y: deskTopY + 0.004, z: DESK_Z - 0.12 }, 0.05);
-      placeDeskItem('/models/room/keyboard.glb', 0.33, { x: DESK_X - 0.14, y: deskTopY + 0.004, z: DESK_Z + 0.14 }, 0);
-      placeDeskItem('/models/room/soldering.glb', 0.25, { x: DESK_X + 0.42, y: deskTopY, z: DESK_Z - 0.08 }, -0.35);
-      placeDeskItem('/models/room/esp32.glb', 0.075, { x: DESK_X + 0.36, y: deskTopY, z: DESK_Z + 0.16 }, 0.25);
+      placeDeskItem(
+        '/models/room/chair.glb',
+        0.78,
+        { x: DESK_X - 0.14, y: DESK_Y, z: DESK_Z + 0.78 },
+        Math.PI,
+      );
+      placeDeskItem(
+        '/models/room/laptop.glb',
+        0.42,
+        { x: DESK_X - 0.14, y: deskTopY + 0.004, z: DESK_Z - 0.12 },
+        0.05,
+      );
+      placeDeskItem(
+        '/models/room/keyboard.glb',
+        0.33,
+        { x: DESK_X - 0.14, y: deskTopY + 0.004, z: DESK_Z + 0.14 },
+        0,
+      );
+      placeDeskItem(
+        '/models/room/soldering.glb',
+        0.25,
+        { x: DESK_X + 0.42, y: deskTopY, z: DESK_Z - 0.08 },
+        -0.35,
+      );
+      placeDeskItem(
+        '/models/room/esp32.glb',
+        0.075,
+        { x: DESK_X + 0.36, y: deskTopY, z: DESK_Z + 0.16 },
+        0.25,
+      );
 
       gltfLoader.load('/models/room/retro_speaker.glb', (gltf) => {
         if (isDisposed) return;
@@ -1197,7 +1146,7 @@ export default function ModernRoomStory({ locale }: Props) {
           }
         });
         speakerGroup.add(spk);
-        renderer.shadowMap.needsUpdate = true;
+        scheduleShadowUpdate();
       });
 
       gltfLoader.load('/models/room/rack_plant.glb', (gltf) => {
@@ -1224,7 +1173,7 @@ export default function ModernRoomStory({ locale }: Props) {
           }
         });
         homelabRack.group.add(plant);
-        renderer.shadowMap.needsUpdate = true;
+        scheduleShadowUpdate();
       });
 
       gltfLoader.load('/models/room/corner_palm.glb', (gltf) => {
@@ -1254,7 +1203,7 @@ export default function ModernRoomStory({ locale }: Props) {
           }
         });
         scene.add(palm);
-        renderer.shadowMap.needsUpdate = true;
+        scheduleShadowUpdate();
       });
     };
     if (deskPropsRequested) {
@@ -1267,15 +1216,17 @@ export default function ModernRoomStory({ locale }: Props) {
 
     disposables.push(woodMat, legGeo, topGeo, matGeo, matMat);
 
-    // 1e. 18U Glass-Door Homelab Server Rack (replaces old 3-drawer chest on right wall)
     const homelabRack = createHomelabRack();
     homelabRack.group.position.set(6.45, 0.46, -3.09);
     scene.add(homelabRack.group);
     disposables.push(...homelabRack.disposables);
 
-    // 2. Right Brick Wall (z = -3.41): Glowing "b.c.toiws" Neon + Original < About_Me /> Cards
     const coderTex = createCoderWallTexture(locale, renderer.capabilities.getMaxAnisotropy());
-    const coderMat = new THREE.MeshBasicMaterial({ map: coderTex, transparent: true, toneMapped: false });
+    const coderMat = new THREE.MeshBasicMaterial({
+      map: coderTex,
+      transparent: true,
+      toneMapped: false,
+    });
     coderMeshMatRef.current = coderMat;
     const coderGeo = new THREE.PlaneGeometry(3.95, 2.25);
     const coderMesh = new THREE.Mesh(coderGeo, coderMat);
@@ -1284,9 +1235,6 @@ export default function ModernRoomStory({ locale }: Props) {
     scene.add(coderMesh);
     disposables.push(coderTex, coderMat, coderGeo);
 
-    // 3. Left Brick Wall (z = +3.45): Interactive Projects CSS3D directly over brick wall
-
-    // 3c. Sheer 3D Cloth Curtain with PBR Hand-Embroidered Relief (Albedo + Normal + Roughness)
     const initPath = typeof window !== 'undefined' ? window.location.pathname : `/${locale}/`;
     const embroidered = createEmbroideredCurtainMaps(locale, socials, initPath, {
       isMobile,
@@ -1318,20 +1266,27 @@ export default function ModernRoomStory({ locale }: Props) {
     curtainMesh.rotation.y = Math.PI / 2;
     scene.add(curtainMesh);
 
-    // Warm sunset light behind the curtain so both sheer linen & raised threads catch sunset light
     const sunsetBackLight = new THREE.PointLight(0xfb923c, 2.2, 6.5);
     sunsetBackLight.position.set(0.25, 2.15, 0.0);
     scene.add(sunsetBackLight);
 
     const curtainRodGeo = new THREE.CylinderGeometry(0.016, 0.016, 5.75, 16);
-    const curtainRodMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 });
+    const curtainRodMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.4,
+      metalness: 0.7,
+    });
     const curtainRod = new THREE.Mesh(curtainRodGeo, curtainRodMat);
     curtainRod.rotation.x = Math.PI / 2;
     curtainRod.position.set(0.62, 3.5, 0.0);
     scene.add(curtainRod);
 
     const curtainRollerGeo = new THREE.CylinderGeometry(0.022, 0.022, 5.56, 18);
-    const curtainRollerMat = new THREE.MeshStandardMaterial({ color: 0xc8bca8, roughness: 0.85, metalness: 0.04 });
+    const curtainRollerMat = new THREE.MeshStandardMaterial({
+      color: 0xc8bca8,
+      roughness: 0.85,
+      metalness: 0.04,
+    });
     const curtainRoller = new THREE.Mesh(curtainRollerGeo, curtainRollerMat);
     curtainRoller.rotation.x = Math.PI / 2;
     curtainRoller.position.set(0.62, 3.49, 0.0);
@@ -1348,7 +1303,6 @@ export default function ModernRoomStory({ locale }: Props) {
       curtainRodMat,
     );
 
-    // 3b. Procedural 3D Memory Album on the Bed (click to open Chronicles Timeline)
     const albumBasePos = new THREE.Vector3(2.35, 0.92, -0.34);
     const albumGroup = new THREE.Group();
     albumGroup.position.copy(albumBasePos);
@@ -1432,7 +1386,6 @@ export default function ModernRoomStory({ locale }: Props) {
       ribbonGeo,
     );
 
-    // 3d. Procedural 3D Room Remote Control on the Bed (click to open Remote Modal)
     const remoteBasePos = new THREE.Vector3(2.55, 0.92, 0.38);
     const remoteGroup = new THREE.Group();
     remoteGroup.position.copy(remoteBasePos);
@@ -1495,7 +1448,6 @@ export default function ModernRoomStory({ locale }: Props) {
     let currentProgress = 0;
     let lastReportedBeat = 0;
 
-    // Cách B: 360° Drag-to-Look + Middle-Mouse Pan + Mouse-Wheel Zoom + Click 01/02/03/04
     let isDragging = false;
     let isPanning = false;
     let dragStartX = 0;
@@ -1598,7 +1550,11 @@ export default function ModernRoomStory({ locale }: Props) {
 
     let isCurtainBtnHovered = false;
 
-    const hitTestCurtain = (clientX: number, clientY: number, emitRipple = true): CurtainHitRegion | null => {
+    const hitTestCurtain = (
+      clientX: number,
+      clientY: number,
+      emitRipple = true,
+    ): CurtainHitRegion | null => {
       if (!curtainMesh.visible || curtainRolledRef.current) return null;
       const rect = host.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return null;
@@ -1668,7 +1624,7 @@ export default function ModernRoomStory({ locale }: Props) {
         const y = e.touches[0].clientY;
         const dy = touchLastY - y;
         touchLastY = y;
-        // Swipe up/down drives circular room tour 0 -> 1 smoothly
+
         targetProgress = Math.max(0, Math.min(1, targetProgress + dy * 0.0014));
         targetYaw = 0;
         targetPitch = 0;
@@ -1706,9 +1662,7 @@ export default function ModernRoomStory({ locale }: Props) {
         host.style.cursor = 'move';
         try {
           host.setPointerCapture(e.pointerId);
-        } catch {
-          // Ignore if pointer capture is unavailable
-        }
+        } catch {}
         return;
       }
       if (e.button !== 0) return;
@@ -1723,9 +1677,7 @@ export default function ModernRoomStory({ locale }: Props) {
       host.style.cursor = 'grabbing';
       try {
         host.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer capture is unavailable
-      }
+      } catch {}
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -1749,7 +1701,9 @@ export default function ModernRoomStory({ locale }: Props) {
         return;
       }
       if (!isDragging || e.pointerType === 'touch') {
-        const curtainHit = !isInteractiveTarget(e.target) ? hitTestCurtain(e.clientX, e.clientY, true) : null;
+        const curtainHit = !isInteractiveTarget(e.target)
+          ? hitTestCurtain(e.clientX, e.clientY, true)
+          : null;
         const albumHit = !isInteractiveTarget(e.target) && hitTestAlbum(e.clientX, e.clientY);
         const remoteHit = !isInteractiveTarget(e.target) && hitTestRemote(e.clientX, e.clientY);
         const speakerHit = !isInteractiveTarget(e.target) && hitTestSpeaker(e.clientX, e.clientY);
@@ -1779,7 +1733,7 @@ export default function ModernRoomStory({ locale }: Props) {
         }
         return;
       }
-      // Guard against missed pointerup if left mouse button is no longer pressed
+
       if ((e.buttons & 1) === 0 && e.pointerType === 'mouse') {
         isDragging = false;
         host.style.cursor =
@@ -1792,7 +1746,7 @@ export default function ModernRoomStory({ locale }: Props) {
       const dy = e.clientY - dragStartY;
       const yawSens = 2.6 / Math.max(window.innerWidth, 480);
       const pitchSens = 1.6 / Math.max(window.innerHeight, 480);
-      // Natural grab-and-drag (360° unlimited yaw): pulling scene left turns camera right; pulling down tilts up
+
       targetYaw = dragStartYaw - dx * yawSens;
       targetPitch = Math.max(-0.95, Math.min(0.95, dragStartPitch + dy * pitchSens));
     };
@@ -1831,9 +1785,11 @@ export default function ModernRoomStory({ locale }: Props) {
           } else if (act.type === 'beat') {
             jumpToBeatRef.current(act.index);
           } else if (act.type === 'external') {
-            window.open(act.href, '_blank', 'noopener,noreferrer');
+            const safeHref = sanitizeSafeUrl(act.href, false);
+            if (safeHref) window.open(safeHref, '_blank', 'noopener,noreferrer');
           } else if (act.type === 'href') {
-            window.location.assign(act.href);
+            const safeNav = sanitizeSafeUrl(act.href, true);
+            if (safeNav) window.location.assign(safeNav);
           }
         } else {
           const rect = host.getBoundingClientRect();
@@ -1853,9 +1809,7 @@ export default function ModernRoomStory({ locale }: Props) {
           if (host.hasPointerCapture(e.pointerId)) {
             host.releasePointerCapture(e.pointerId);
           }
-        } catch {
-          // Ignore
-        }
+        } catch {}
       }
     };
 
@@ -1963,8 +1917,7 @@ export default function ModernRoomStory({ locale }: Props) {
       remoteGroup.position.y = remoteBasePos.y + remoteHoverMix * 0.014;
       remotePinObj.position.y = remoteBasePos.y + 0.17 + remoteHoverMix * 0.014;
       remoteBodyMat.emissiveIntensity = remoteHoverMix * 0.22;
-      remoteBtnMat.emissiveIntensity =
-        ceilingLightOnRef.current || floorLampOnRef.current ? 0.65 : 0.08;
+      remoteBtnMat.emissiveIntensity = ceilingLightOnRef.current || floorLampOnRef.current ? 0.65 : 0.08;
 
       homelabRack.updateAnimation(dt, introElapsed, ceilingMix);
       if (shadowDirtyFrames > 0) {
@@ -1979,7 +1932,6 @@ export default function ModernRoomStory({ locale }: Props) {
         speakerGroup.scale.set(1, 1, 1);
       }
 
-      // Motorized projector-screen curtain roll (strictly clamped to [0, 1]) + cloth wind/touch waves
       const targetRoll = curtainRolledRef.current ? 1 : 0;
       if (curtainRollMix < targetRoll) {
         curtainRollMix = Math.min(targetRoll, curtainRollMix + dt * 0.52);
@@ -2029,8 +1981,7 @@ export default function ModernRoomStory({ locale }: Props) {
               const dv = v - tr.v;
               const d2 = du * du + dv * dv;
               const d = Math.sqrt(d2);
-              touchWave +=
-                Math.exp(-d2 * 14) * Math.cos(d * 18 - tr.age * 11) * 0.16 * tr.strength;
+              touchWave += Math.exp(-d2 * 14) * Math.cos(d * 18 - tr.age * 11) * 0.16 * tr.strength;
             }
             curtainPosAttr.setY(i, clampedY);
             curtainPosAttr.setZ(
@@ -2073,7 +2024,6 @@ export default function ModernRoomStory({ locale }: Props) {
       const dist = Math.max(forwardVec.length(), 0.5);
       forwardVec.normalize();
       if (Math.abs(smoothYaw) > 0.0005 || Math.abs(smoothPitch) > 0.0005) {
-        // Spherical yaw around worldUp (negative angle rotates right in right-handed Three.js)
         forwardVec.applyAxisAngle(worldUp, -smoothYaw);
         rightVec.crossVectors(forwardVec, worldUp).normalize();
         forwardVec.applyAxisAngle(rightVec, smoothPitch);
@@ -2111,7 +2061,7 @@ export default function ModernRoomStory({ locale }: Props) {
 
     return () => {
       isDisposed = true;
-      if (deskPropsTimer) window.clearTimeout(deskPropsTimer);
+      if (shadowTimer) window.clearTimeout(shadowTimer);
       window.cancelAnimationFrame(raf);
       host.removeEventListener('dragstart', onDragStart);
       host.removeEventListener('pointerdown', onPointerDown);
@@ -2134,18 +2084,19 @@ export default function ModernRoomStory({ locale }: Props) {
       disposables.forEach((d) => d.dispose());
       envTarget.dispose();
       pmrem.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       renderer.dispose();
       renderer.domElement.remove();
       cssRenderer.domElement.remove();
     };
   }, []);
 
-  const activeBeat = STORY_BEATS[activeIndex] ?? STORY_BEATS[0];
-  const baseKey = `pc_world.story.beats.${activeBeat.id}`;
-  const currentPathname = typeof window !== 'undefined' ? window.location.pathname : `/${locale}/`;
-
   return (
-    <section ref={containerRef} className="relative h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]">
+    <section
+      ref={containerRef}
+      className="relative h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)]"
+    >
       {albumHotspotTarget &&
         activeIndex === 0 &&
         !chroniclesOpen &&
@@ -2208,7 +2159,12 @@ export default function ModernRoomStory({ locale }: Props) {
                 }`}
               />
             </span>
-            <span>{t(locale, speakerPlaying ? 'pc_world.story.speaker_playing' : 'pc_world.story.speaker_play')}</span>
+            <span>
+              {t(
+                locale,
+                speakerPlaying ? 'pc_world.story.speaker_playing' : 'pc_world.story.speaker_play',
+              )}
+            </span>
           </button>,
           speakerHotspotTarget,
         )}
@@ -2224,42 +2180,132 @@ export default function ModernRoomStory({ locale }: Props) {
                 {t(locale, 'showcase.empty')}
               </div>
             ) : (
-            <div className="grid w-full grid-cols-3 gap-6">
-              {projects.slice(0, 9).map((proj) => {
-                const projTitle = resolveBilingualText(proj.title, proj.titleEn, locale) || proj.id;
-                return (
-                  <button
-                    key={proj.id}
-                    type="button"
-                    onClick={() => setSelectedProject(proj)}
-                    className="group flex flex-col items-center text-left transition-transform duration-300 hover:-translate-y-1.5"
-                  >
-                    <div className="w-full overflow-hidden rounded-sm border-[6px] border-[#e7e2da] bg-[#0b090c] p-1.5 shadow-[0_14px_30px_rgba(0,0,0,0.75)] ring-1 ring-white/15 transition-all group-hover:ring-2 group-hover:ring-amber-200/80">
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-black">
-                        <img
-                          src={(proj.thumbnail || '/thumbnails/terminal.webp').replace(
-                            /^\/thumbnails\/(.+)\.png$/i,
-                            '/thumbnails/$1.webp',
-                          )}
-                          alt={projTitle}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
+              <div className="grid w-full grid-cols-3 gap-6">
+                {projects.slice(0, 9).map((proj) => {
+                  const projTitle = resolveBilingualText(proj.title, proj.titleEn, locale) || proj.id;
+                  return (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      onClick={() => setSelectedProject(proj)}
+                      className="group flex flex-col items-center text-left transition-transform duration-300 hover:-translate-y-1.5"
+                    >
+                      <div className="w-full overflow-hidden rounded-sm border-[6px] border-[#e7e2da] bg-[#0b090c] p-1.5 shadow-[0_14px_30px_rgba(0,0,0,0.75)] ring-1 ring-white/15 transition-all group-hover:ring-2 group-hover:ring-amber-200/80">
+                        <div className="aspect-[16/10] w-full overflow-hidden bg-black">
+                          <img
+                            src={(proj.thumbnail || '/thumbnails/terminal.webp').replace(
+                              /^\/thumbnails\/(.+)\.png$/i,
+                              '/thumbnails/$1.webp',
+                            )}
+                            alt={projTitle}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <span className="mt-2.5 line-clamp-1 text-center font-[var(--font-heading)] text-xs font-bold tracking-wider text-[#fffbf4] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] transition-colors group-hover:text-amber-200">
-                      {projTitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span className="mt-2.5 line-clamp-1 text-center font-[var(--font-heading)] text-xs font-bold tracking-wider text-[#fffbf4] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] transition-colors group-hover:text-amber-200">
+                        {projTitle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>,
           projectsPortalTarget,
         )}
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
         <div ref={hostRef} className="absolute inset-0 h-full w-full" />
+
+        {webglLost && (
+          <div className="fixed inset-0 z-40 overflow-y-auto bg-[#faf7f2] px-4 py-8 text-[#1c1917]">
+            <div className="mx-auto max-w-3xl space-y-6">
+              <div className="rounded-2xl border border-[#e6dcc8] bg-white p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-[var(--font-mono)] text-xs font-bold text-[#ea580c]">
+                      {t(locale, 'hero.greeting')}
+                    </p>
+                    <h1 className="mt-1 font-[var(--font-heading)] text-2xl font-bold">
+                      {t(locale, 'hero.title')}
+                    </h1>
+                    <p className="mt-1 text-sm text-[#57534e]">{t(locale, 'hero.subtitle')}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="rounded-lg bg-[#ea580c] px-4 py-2 font-[var(--font-heading)] text-xs font-bold text-white hover:bg-[#c2410c]"
+                  >
+                    {locale === 'vi' ? 'Thử tải lại phòng 3D' : 'Retry 3D Room'}
+                  </button>
+                </div>
+                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  {locale === 'vi'
+                    ? 'Trình duyệt hoặc thiết bị hiện đang tắt WebGL / thiếu tài nguyên GPU nên đã chuyển sang chế độ xem 2D nhẹ.'
+                    : 'WebGL is unavailable or GPU context was lost on this device, so a lightweight 2D view is shown.'}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setChroniclesOpen(true)}
+                    className="rounded-lg border border-[#d6cfc2] bg-[#faf7f2] px-3 py-1.5 text-xs font-semibold hover:bg-[#ffedd5]"
+                  >
+                    {t(locale, 'nav.chronicles')}
+                  </button>
+                  {socials.map((s) => {
+                    const safeUrl = sanitizeSafeUrl(s.url, false);
+                    if (!safeUrl) return null;
+                    return (
+                      <a
+                        key={s.name}
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg border border-[#d6cfc2] bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#faf7f2]"
+                      >
+                        {s.name}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {projects.length > 0 && (
+                <div className="rounded-2xl border border-[#e6dcc8] bg-white p-6 shadow-sm">
+                  <h2 className="mb-4 font-[var(--font-heading)] text-base font-bold">
+                    {locale === 'vi' ? 'Dự án nổi bật' : 'Featured Projects'}
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {projects.slice(0, 9).map((proj) => {
+                      const projTitle =
+                        resolveBilingualText(proj.title, proj.titleEn, locale) || proj.id;
+                      return (
+                        <button
+                          key={proj.id}
+                          type="button"
+                          onClick={() => setSelectedProject(proj)}
+                          className="overflow-hidden rounded-xl border border-[#e6dcc8] bg-[#faf7f2] text-left hover:border-[#ea580c]"
+                        >
+                          <img
+                            src={(proj.thumbnail || '/thumbnails/terminal.webp').replace(
+                              /^\/thumbnails\/(.+)\.png$/i,
+                              '/thumbnails/$1.webp',
+                            )}
+                            alt={projTitle}
+                            className="aspect-[16/10] w-full bg-black object-cover"
+                          />
+                          <div className="p-2.5 font-[var(--font-heading)] text-xs font-bold">
+                            {projTitle}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {!loaded && (
           <div className="pointer-events-none fixed right-4 top-20 z-30 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 font-[var(--font-mono)] text-xs font-semibold text-[var(--text-secondary)] shadow-[var(--shadow-xs)] backdrop-blur-md md:right-8">
@@ -2279,7 +2325,6 @@ export default function ModernRoomStory({ locale }: Props) {
           </div>
         )}
 
-        {/* Top Scroll Progress Bar */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-1 bg-black/5">
           <div
             className="h-full bg-[var(--accent-primary)] transition-[width] duration-75"
@@ -2287,7 +2332,6 @@ export default function ModernRoomStory({ locale }: Props) {
           />
         </div>
 
-        {/* Bottom Centered Flat Inline Controls (01 02 03 + Scroll Hint on 1 line) */}
         <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center px-3 sm:bottom-4">
           <div className="pointer-events-auto inline-flex items-center gap-3">
             <nav aria-label="Story Beats" className="flex items-center gap-1">
@@ -2322,30 +2366,36 @@ export default function ModernRoomStory({ locale }: Props) {
         </div>
       </div>
 
-      <ChroniclesAlbumModal
-        open={chroniclesOpen}
-        locale={locale}
-        images={chroniclesImages}
-        onClose={() => setChroniclesOpen(false)}
-      />
-
-      <RoomRemoteModal
-        open={remoteOpen}
-        locale={locale}
-        ceilingLightOn={ceilingLightOn}
-        floorLampOn={floorLampOn}
-        curtainRolled={curtainRolled}
-        onToggleCeilingLight={() => setCeilingLightOn((prev) => !prev)}
-        onToggleFloorLamp={() => setFloorLampOn((prev) => !prev)}
-        onToggleCurtain={() => setCurtainRolled((prev) => !prev)}
-        onClose={() => setRemoteOpen(false)}
-      />
-
-      <ProjectDetailModal
-        project={selectedProject}
-        locale={locale}
-        onClose={() => setSelectedProject(null)}
-      />
+      <Suspense fallback={null}>
+        {chroniclesOpen && (
+          <ChroniclesAlbumModal
+            open={chroniclesOpen}
+            locale={locale}
+            images={chroniclesImages}
+            onClose={() => setChroniclesOpen(false)}
+          />
+        )}
+        {remoteOpen && (
+          <RoomRemoteModal
+            open={remoteOpen}
+            locale={locale}
+            ceilingLightOn={ceilingLightOn}
+            floorLampOn={floorLampOn}
+            curtainRolled={curtainRolled}
+            onToggleCeilingLight={() => setCeilingLightOn((prev) => !prev)}
+            onToggleFloorLamp={() => setFloorLampOn((prev) => !prev)}
+            onToggleCurtain={() => setCurtainRolled((prev) => !prev)}
+            onClose={() => setRemoteOpen(false)}
+          />
+        )}
+        {selectedProject && (
+          <ProjectDetailModal
+            project={selectedProject}
+            locale={locale}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
+      </Suspense>
     </section>
   );
 }

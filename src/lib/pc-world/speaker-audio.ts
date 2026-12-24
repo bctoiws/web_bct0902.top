@@ -1,8 +1,3 @@
-/**
- * Controls desktop speaker music playback.
- * Set `SPEAKER_AUDIO_URL` (e.g. '/audio/track.mp3') once you provide your own track.
- * Until then, plays a gentle warm lo-fi ambient chord pad via Web Audio API.
- */
 export const SPEAKER_AUDIO_URL = '';
 
 export class SpeakerAudioController {
@@ -44,7 +39,9 @@ export class SpeakerAudioController {
     }
 
     if (typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
 
     const ctx = new AudioCtx();
@@ -58,7 +55,6 @@ export class SpeakerAudioController {
     filter.connect(master);
     master.connect(ctx.destination);
 
-    // Warm Fmaj7 ambient pad (F3, A3, C4, E4)
     const freqs = [174.61, 220.0, 261.63, 329.63];
     const oscs = freqs.map((f, idx) => {
       const osc = ctx.createOscillator();
@@ -91,9 +87,7 @@ export class SpeakerAudioController {
           oscs.forEach((o) => {
             try {
               o.stop();
-            } catch {
-              // ignore
-            }
+            } catch {}
           });
           ctx.close().catch(() => {});
         }, 280);

@@ -11,10 +11,6 @@ interface DeskAnchor {
   deskZ: number;
 }
 
-/**
- * Builds lightweight procedural desk accessories:
- * wireless mouse, pen holder, 2-tier mini organizer shelf with trinkets, and coffee mug on coaster.
- */
 export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPropsResult {
   const group = new THREE.Group();
   const disposables: Array<{ dispose: () => void }> = [];
@@ -41,7 +37,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     return mesh;
   };
 
-  // Shared materials
   const charcoalMat = track(
     new THREE.MeshStandardMaterial({ color: 0x1e222a, roughness: 0.48, metalness: 0.2 }),
   );
@@ -55,7 +50,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.68, metalness: 0.05 }),
   );
 
-  // 1. Ergonomic Wireless Mouse (on desk mat right of keyboard)
   const mouseGroup = new THREE.Group();
   mouseGroup.position.set(deskX + 0.12, deskTopY + 0.004, deskZ + 0.14);
   mouseGroup.rotation.y = -0.08;
@@ -68,7 +62,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   mouseBody.receiveShadow = true;
   mouseGroup.add(mouseBody);
 
-  // Subtle button split groove + scroll wheel + DPI LED
   addShadowMesh(new THREE.BoxGeometry(0.002, 0.004, 0.044), darkMetalMat, mouseGroup, 0, 0.029, -0.022);
   const wheelMesh = addShadowMesh(
     new THREE.CylinderGeometry(0.007, 0.007, 0.008, 14),
@@ -91,7 +84,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   addShadowMesh(new THREE.BoxGeometry(0.005, 0.003, 0.007), dpiLedMat, mouseGroup, 0, 0.031, -0.005);
   group.add(mouseGroup);
 
-  // 2. Pen Holder with Pens, Pencil & Ruler (back-right corner of desk)
   const penGroup = new THREE.Group();
   penGroup.position.set(deskX + 0.61, deskTopY, deskZ - 0.21);
 
@@ -99,7 +91,14 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.52, metalness: 0.35 }),
   );
   addShadowMesh(new THREE.CylinderGeometry(0.041, 0.037, 0.105, 20), cupMat, penGroup, 0, 0.0525, 0);
-  addShadowMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.004, 18), darkMetalMat, penGroup, 0, 0.104, 0);
+  addShadowMesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 0.004, 18),
+    darkMetalMat,
+    penGroup,
+    0,
+    0.104,
+    0,
+  );
   const rimMesh = addShadowMesh(
     new THREE.TorusGeometry(0.04, 0.0025, 10, 24),
     silverMat,
@@ -149,7 +148,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   ruler.rotation.set(0.12, 0.35, 0.18);
   group.add(penGroup);
 
-  // 3. 2-Tier Mini Desk Organizer Shelf with Small Items (front-left of desk)
   const shelfGroup = new THREE.Group();
   shelfGroup.position.set(deskX - 0.58, deskTopY, deskZ + 0.14);
   shelfGroup.rotation.y = 0.06;
@@ -157,27 +155,39 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   const sW = 0.21;
   const sD = 0.14;
   const sH = 0.165;
-  // Side frames
+
   for (const sx of [-sW / 2 + 0.006, sW / 2 - 0.006]) {
     for (const sz of [-sD / 2 + 0.006, sD / 2 - 0.006]) {
       addShadowMesh(new THREE.BoxGeometry(0.01, sH, 0.01), darkMetalMat, shelfGroup, sx, sH / 2, sz);
     }
     addShadowMesh(new THREE.BoxGeometry(0.01, 0.01, sD), darkMetalMat, shelfGroup, sx, sH - 0.005, 0);
   }
-  // Bottom & top wooden shelves
+
   addShadowMesh(new THREE.BoxGeometry(sW, 0.012, sD), walnutMat, shelfGroup, 0, 0.032, 0);
   addShadowMesh(new THREE.BoxGeometry(sW, 0.012, sD), walnutMat, shelfGroup, 0, sH - 0.018, 0);
 
-  // Trinkets on bottom shelf: sticky notes stack + small black accessory box
   const stickyMat = track(new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.78 }));
   addShadowMesh(new THREE.BoxGeometry(0.068, 0.016, 0.068), stickyMat, shelfGroup, -0.045, 0.046, 0.01);
-  addShadowMesh(new THREE.BoxGeometry(0.062, 0.022, 0.052), charcoalMat, shelfGroup, 0.045, 0.049, -0.005);
+  addShadowMesh(
+    new THREE.BoxGeometry(0.062, 0.022, 0.052),
+    charcoalMat,
+    shelfGroup,
+    0.045,
+    0.049,
+    -0.005,
+  );
 
-  // Trinkets on top shelf: mini Rubik's-style cube + small ceramic trinket dish + USB drive
   const cubeMat = track(new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 }));
   const accentOrangeMat = track(new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 }));
   const accentTealMat = track(new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.4 }));
-  addShadowMesh(new THREE.BoxGeometry(0.042, 0.042, 0.042), cubeMat, shelfGroup, -0.055, sH - 0.012 + 0.021, 0.008);
+  addShadowMesh(
+    new THREE.BoxGeometry(0.042, 0.042, 0.042),
+    cubeMat,
+    shelfGroup,
+    -0.055,
+    sH - 0.012 + 0.021,
+    0.008,
+  );
   addShadowMesh(
     new THREE.BoxGeometry(0.038, 0.038, 0.002),
     accentOrangeMat,
@@ -186,11 +196,24 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     sH - 0.012 + 0.021,
     0.03,
   );
-  addShadowMesh(new THREE.CylinderGeometry(0.034, 0.028, 0.012, 16), silverMat, shelfGroup, 0.038, sH - 0.012 + 0.006, 0);
-  addShadowMesh(new THREE.BoxGeometry(0.014, 0.007, 0.034), accentTealMat, shelfGroup, 0.038, sH - 0.012 + 0.015, 0.004);
+  addShadowMesh(
+    new THREE.CylinderGeometry(0.034, 0.028, 0.012, 16),
+    silverMat,
+    shelfGroup,
+    0.038,
+    sH - 0.012 + 0.006,
+    0,
+  );
+  addShadowMesh(
+    new THREE.BoxGeometry(0.014, 0.007, 0.034),
+    accentTealMat,
+    shelfGroup,
+    0.038,
+    sH - 0.012 + 0.015,
+    0.004,
+  );
   group.add(shelfGroup);
 
-  // 4. Ceramic Coffee Mug on Cork Coaster (front-right of desk)
   const mugGroup = new THREE.Group();
   mugGroup.position.set(deskX + 0.59, deskTopY, deskZ + 0.16);
   mugGroup.rotation.y = -0.45;
@@ -204,11 +227,10 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   );
   const cremaMat = track(new THREE.MeshStandardMaterial({ color: 0x9a6b42, roughness: 0.55 }));
 
-  // Coaster
   addShadowMesh(new THREE.CylinderGeometry(0.052, 0.052, 0.006, 24), corkMat, mugGroup, 0, 0.003, 0);
-  // Mug body
+
   addShadowMesh(new THREE.CylinderGeometry(0.039, 0.035, 0.088, 24), ceramicMat, mugGroup, 0, 0.05, 0);
-  // Coffee liquid & subtle crema ring
+
   addShadowMesh(new THREE.CylinderGeometry(0.034, 0.034, 0.004, 20), coffeeMat, mugGroup, 0, 0.093, 0);
   const cremaRing = addShadowMesh(
     new THREE.TorusGeometry(0.025, 0.004, 8, 20),
@@ -220,7 +242,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   );
   cremaRing.rotation.x = Math.PI / 2;
 
-  // Mug handle
   const handle = addShadowMesh(
     new THREE.TorusGeometry(0.024, 0.0055, 10, 20, Math.PI),
     ceramicMat,
@@ -232,11 +253,9 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   handle.rotation.z = -Math.PI / 2;
   group.add(mugGroup);
 
-  // 5. Wall-Mounted Over-Ear Headphones (on right brick wall directly above laptop, facing chair)
   const hpWallGroup = new THREE.Group();
   hpWallGroup.position.set(deskX - 0.14, deskTopY + 0.62, -3.405);
 
-  // Wall bracket plate + curved hook peg
   addShadowMesh(new THREE.BoxGeometry(0.052, 0.082, 0.01), darkMetalMat, hpWallGroup, 0, 0, 0.005);
   const peg = addShadowMesh(
     new THREE.CylinderGeometry(0.011, 0.011, 0.068, 14),
@@ -249,7 +268,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   peg.rotation.x = Math.PI / 2;
   addShadowMesh(new THREE.BoxGeometry(0.022, 0.024, 0.008), darkMetalMat, hpWallGroup, 0, 0.016, 0.074);
 
-  // Hanging Over-Ear Headphones resting on the peg
   const hpGroup = new THREE.Group();
   hpGroup.position.set(0, -0.066, 0.048);
 
@@ -265,7 +283,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     }),
   );
 
-  // Padded Headband arch
   const headband = addShadowMesh(
     new THREE.TorusGeometry(0.078, 0.012, 12, 28, Math.PI * 1.06),
     leatherMat,
@@ -276,12 +293,16 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
   );
   headband.rotation.z = -0.03 * Math.PI;
 
-  // Left & Right Yokes + Earcups + Plush Earpads
   for (const side of [-1, 1]) {
-    // Metal slider arm
-    addShadowMesh(new THREE.BoxGeometry(0.008, 0.045, 0.014), silverMat, hpGroup, side * 0.078, -0.018, 0);
+    addShadowMesh(
+      new THREE.BoxGeometry(0.008, 0.045, 0.014),
+      silverMat,
+      hpGroup,
+      side * 0.078,
+      -0.018,
+      0,
+    );
 
-    // Outer earcup shell
     const cup = addShadowMesh(
       new THREE.CylinderGeometry(0.043, 0.039, 0.026, 24),
       charcoalMat,
@@ -292,7 +313,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     );
     cup.rotation.z = side * (Math.PI / 2 - 0.12);
 
-    // Subtle accent ring on outer shell
     const ring = addShadowMesh(
       new THREE.TorusGeometry(0.028, 0.0022, 8, 24),
       cupAccentMat,
@@ -303,7 +323,6 @@ export function createDeskProps({ deskX, deskTopY, deskZ }: DeskAnchor): DeskPro
     );
     ring.rotation.y = Math.PI / 2;
 
-    // Soft inward-facing memory-foam earpad
     const pad = addShadowMesh(
       new THREE.TorusGeometry(0.032, 0.012, 12, 24),
       leatherMat,

@@ -17,6 +17,7 @@ const locale = resolveLocale(Astro.params.lang);
   title={t(locale, 'seo.home_title')}
   description={t(locale, 'seo.home_desc')}
   hideChrome={true}
+  preloadRoom={true}
 >
   <BsodIntro locale={locale} />
   <ModernRoomStory client:only="react" locale={locale} />

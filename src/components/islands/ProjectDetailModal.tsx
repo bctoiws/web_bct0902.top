@@ -3,6 +3,7 @@ import { Code2, Download, ExternalLink, X } from 'lucide-react';
 import type { Locale } from '../../i18n/config';
 import { formatNumber, t } from '../../i18n/utils';
 import { resolveBilingualText, type ProjectRecord } from '../../lib/firestore-data';
+import { sanitizeSafeUrl } from '../../lib/validation';
 
 interface Props {
   project: ProjectRecord | null;
@@ -10,9 +11,6 @@ interface Props {
   onClose: () => void;
 }
 
-/**
- * In-room modal displaying details for a project clicked on the 3D gallery wall.
- */
 export default function ProjectDetailModal({ project, locale, onClose }: Props) {
   useEffect(() => {
     if (!project) return;
@@ -122,50 +120,58 @@ export default function ProjectDetailModal({ project, locale, onClose }: Props) 
                 {typeof project.views === 'number' && (
                   <div className="flex justify-between gap-2">
                     <dt className="text-[#786c5a]">{t(locale, 'project.views')}</dt>
-                    <dd className="font-semibold text-[#1f1b16]">{formatNumber(locale, project.views)}</dd>
+                    <dd className="font-semibold text-[#1f1b16]">
+                      {formatNumber(locale, project.views)}
+                    </dd>
                   </div>
                 )}
               </dl>
             </div>
           </div>
 
-          {(project.liveUrl || project.downloadUrl || project.githubUrl) && (
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-[#ece3d2] pt-5">
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#b8892d] px-4 py-2 font-[var(--font-heading)] text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#9f731f]"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  <span>{t(locale, 'project.live_demo')}</span>
-                </a>
-              )}
-              {project.downloadUrl && (
-                <a
-                  href={project.downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#dfd3bc] bg-white px-4 py-2 font-[var(--font-heading)] text-xs font-bold uppercase tracking-wider text-[#1f1b16] transition-colors hover:border-[#b8892d] hover:text-[#9f731f]"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>{t(locale, 'project.download_action')}</span>
-                </a>
-              )}
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#dfd3bc] bg-white px-4 py-2 font-[var(--font-heading)] text-xs font-bold uppercase tracking-wider text-[#1f1b16] transition-colors hover:border-[#b8892d] hover:text-[#9f731f]"
-                >
-                  <Code2 className="h-4 w-4" />
-                  <span>{t(locale, 'project.view_github')}</span>
-                </a>
-              )}
-            </div>
-          )}
+          {(() => {
+            const safeLiveUrl = sanitizeSafeUrl(project.liveUrl, false);
+            const safeDownloadUrl = sanitizeSafeUrl(project.downloadUrl, false);
+            const safeGithubUrl = sanitizeSafeUrl(project.githubUrl, false);
+            if (!safeLiveUrl && !safeDownloadUrl && !safeGithubUrl) return null;
+            return (
+              <div className="mt-6 flex flex-wrap gap-3 border-t border-[#ece3d2] pt-5">
+                {safeLiveUrl && (
+                  <a
+                    href={safeLiveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#b8892d] px-4 py-2 font-[var(--font-heading)] text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#9f731f]"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>{t(locale, 'project.live_demo')}</span>
+                  </a>
+                )}
+                {safeDownloadUrl && (
+                  <a
+                    href={safeDownloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#dfd3bc] bg-white px-4 py-2 font-[var(--font-heading)] text-xs font-bold uppercase tracking-wider text-[#1f1b16] transition-colors hover:border-[#b8892d] hover:text-[#9f731f]"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>{t(locale, 'project.download_action')}</span>
+                  </a>
+                )}
+                {safeGithubUrl && (
+                  <a
+                    href={safeGithubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#dfd3bc] bg-white px-4 py-2 font-[var(--font-heading)] text-xs font-bold uppercase tracking-wider text-[#1f1b16] transition-colors hover:border-[#b8892d] hover:text-[#9f731f]"
+                  >
+                    <Code2 className="h-4 w-4" />
+                    <span>{t(locale, 'project.view_github')}</span>
+                  </a>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

@@ -9,6 +9,20 @@ export function isValidHttpUrl(input: string): boolean {
   }
 }
 
+export function sanitizeSafeUrl(input: string | undefined, allowRelative = true): string {
+  const trimmed = (input || '').trim();
+  if (!trimmed) return '';
+  if (allowRelative && trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function sanitizeSlug(input: string): string {
   return input
     .trim()

@@ -13,10 +13,6 @@ interface ChroniclesAlbumModalProps {
 
 const MILESTONE_ICONS = [School, School, School, GraduationCap, Star, Briefcase];
 
-/**
- * Chronicles Timeline Modal combining AutoLogin-Portable's warm sand/ivory & antique-gold
- * aesthetic with the original PersonalChronicles alternating curvy-path timeline.
- */
 export default function ChroniclesAlbumModal({
   open,
   locale,
@@ -68,7 +64,6 @@ export default function ChroniclesAlbumModal({
       }}
     >
       <div className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#d9c7a3] bg-[#faf8f4] text-[#1f1b16] shadow-[0_24px_64px_rgba(31,27,22,0.32)]">
-        {/* AutoLogin-Portable style Topbar */}
         <header className="flex items-center justify-between gap-3 border-b border-[#d9c7a3] bg-[#f1ebe0] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <img
@@ -96,10 +91,8 @@ export default function ChroniclesAlbumModal({
           </button>
         </header>
 
-        {/* Scrollable Timeline Body */}
         <div ref={scrollBodyRef} className="overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
           <div ref={timelineWrapRef} className="relative mx-auto max-w-4xl pb-6">
-            {/* Desktop Center Curvy SVG Path */}
             <svg
               width="100%"
               height="100%"
@@ -123,7 +116,6 @@ export default function ChroniclesAlbumModal({
               />
             </svg>
 
-            {/* Mobile Left Vertical Rail */}
             <div
               className="absolute bottom-4 left-3.5 top-2 w-[2px] bg-gradient-to-b from-[#b8892d] via-[#d9c7a3] to-transparent md:hidden"
               aria-hidden="true"
@@ -140,7 +132,6 @@ export default function ChroniclesAlbumModal({
                       isEven ? 'md:justify-start md:pr-[5%]' : 'md:justify-end md:pl-[5%]'
                     }`}
                   >
-                    {/* Timeline Node */}
                     <div
                       aria-hidden="true"
                       className="absolute left-3.5 top-6 z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[#faf8f4] bg-[#b8892d] shadow-[0_0_0_4px_#f6eedb] md:left-1/2 md:top-8 md:h-6 md:w-6"
@@ -148,7 +139,6 @@ export default function ChroniclesAlbumModal({
                       <span className="h-2 w-2 rounded-full bg-white" />
                     </div>
 
-                    {/* Milestone Card */}
                     <article className="relative w-full overflow-hidden rounded-2xl border border-[#e9e1d2] bg-white p-5 shadow-[0_8px_24px_rgba(130,102,42,0.07)] transition-colors hover:border-[#d9c7a3] md:w-[45%] md:p-6">
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center rounded-full border border-[#d9c7a3] bg-[#f6eedb] px-3 py-0.5 font-[var(--font-mono)] text-xs font-bold text-[#9f731f]">
@@ -162,10 +152,12 @@ export default function ChroniclesAlbumModal({
                       <h3 className="mt-3 font-[var(--font-heading)] text-lg font-bold text-[#1f1b16]">
                         {item.title}
                       </h3>
-                        <p className="mt-1.5 font-[var(--font-sans)] text-sm leading-relaxed text-[#6f6659]">{item.desc}</p>
+                      <p className="mt-1.5 font-[var(--font-sans)] text-sm leading-relaxed text-[#6f6659]">
+                        {item.desc}
+                      </p>
 
-                        {item.achievements.length > 0 && (
-                          <ul className="mt-3.5 flex flex-col gap-1.5 border-l-2 border-[#d9c7a3] pl-3 font-[var(--font-sans)]">
+                      {item.achievements.length > 0 && (
+                        <ul className="mt-3.5 flex flex-col gap-1.5 border-l-2 border-[#d9c7a3] pl-3 font-[var(--font-sans)]">
                           {item.achievements.map((ach, aIdx) => (
                             <li
                               key={aIdx}
@@ -192,7 +184,6 @@ export default function ChroniclesAlbumModal({
                         </div>
                       )}
 
-                      {/* Watermark Icon */}
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -bottom-4 -right-4 -rotate-12 text-[#b8892d] opacity-[0.06]"

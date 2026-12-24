@@ -6,7 +6,6 @@ export interface StoryBeat {
   lookAt: { x: number; y: number; z: number };
 }
 
-// Clockwise circular tour: Front (-X) -> Right (-Z) -> Back (+X) -> Left (+Z)
 export const STORY_BEATS: readonly StoryBeat[] = [
   {
     id: 'overview',
@@ -69,7 +68,6 @@ export function sampleStoryCamera(progress: number, isMobile: boolean) {
   const camA = isMobile ? a.mobileCameraPos : a.cameraPos;
   const camB = isMobile ? b.mobileCameraPos : b.cameraPos;
 
-  // Sweep camera position & lookAt clockwise around the room center
   const pos =
     seg === 0
       ? {

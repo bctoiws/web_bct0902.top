@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isValidEmail, isValidHttpUrl, isValidSlug, sanitizeSlug } from '../src/lib/validation';
+import {
+  isValidEmail,
+  isValidHttpUrl,
+  isValidSlug,
+  sanitizeSafeUrl,
+  sanitizeSlug,
+} from '../src/lib/validation';
 
 describe('validation helpers', () => {
   it('validates http and https URLs only', () => {
@@ -7,6 +13,15 @@ describe('validation helpers', () => {
     expect(isValidHttpUrl('http://localhost:4321')).toBe(true);
     expect(isValidHttpUrl('javascript:alert(1)')).toBe(false);
     expect(isValidHttpUrl('not-a-url')).toBe(false);
+  });
+
+  it('sanitizes URLs against dangerous schemes', () => {
+    expect(sanitizeSafeUrl('https://bct0902.top/en/')).toBe('https://bct0902.top/en/');
+    expect(sanitizeSafeUrl('/en/', true)).toBe('/en/');
+    expect(sanitizeSafeUrl('/en/', false)).toBe('');
+    expect(sanitizeSafeUrl('//evil.com', true)).toBe('');
+    expect(sanitizeSafeUrl('javascript:alert(1)', true)).toBe('');
+    expect(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>', true)).toBe('');
   });
 
   it('sanitizes and validates slugs', () => {
