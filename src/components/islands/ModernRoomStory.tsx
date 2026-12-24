@@ -415,14 +415,6 @@ export default function ModernRoomStory({ locale }: Props) {
       })
       .catch(() => {});
 
-    fetchChroniclesImages()
-      .then((urls) => {
-        if (!active || urls.length === 0) return;
-        setChroniclesImages(urls);
-        writeCache({ chroniclesImages: urls });
-      })
-      .catch(() => {});
-
     fetchShowcaseProjects()
       .then((items) => {
         if (active && items.length > 0) {
@@ -439,6 +431,20 @@ export default function ModernRoomStory({ locale }: Props) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!chroniclesOpen || chroniclesImages.length > 0) return;
+    let active = true;
+    fetchChroniclesImages()
+      .then((urls) => {
+        if (!active || urls.length === 0) return;
+        setChroniclesImages(urls);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [chroniclesOpen, chroniclesImages.length]);
 
   const jumpToBeat = (idx: number) => {
     jumpToBeatRef.current(idx);
