@@ -16,7 +16,7 @@ import {
   resolveBilingualText,
   type ProjectRecord,
 } from '../../lib/firestore-data';
-import { STORY_BEATS, sampleEntranceCamera, sampleStoryCamera } from '../../lib/pc-world/room-story';
+import { STORY_BEATS, sampleStoryCamera } from '../../lib/pc-world/room-story';
 import {
   createEmbroideredCurtainMaps,
   type CurtainHitRegion,
@@ -717,12 +717,39 @@ export default function ModernRoomStory({ locale }: Props) {
     let shadowTimer = 0;
     let deskPropsRequested = false;
     let loadDeskProps: (() => void) | null = null;
+    let pendingModels = 9;
+    let revealed = false;
+
+    const finishReveal = () => {
+      if (isDisposed || revealed) return;
+      revealed = true;
+      try {
+        renderer.compile(scene, camera);
+      } catch {}
+      if (!isLowGpu) renderer.shadowMap.needsUpdate = true;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!isDisposed) setLoaded(true);
+        });
+      });
+    };
+
+    const revealTimeout = window.setTimeout(finishReveal, 12000);
+
+    const markModelDone = () => {
+      if (isDisposed || revealed) return;
+      pendingModels -= 1;
+      if (pendingModels <= 0) {
+        window.clearTimeout(revealTimeout);
+        finishReveal();
+      }
+    };
 
     const scheduleShadowUpdate = () => {
-      if (isDisposed || shadowTimer) return;
+      if (isDisposed || shadowTimer || !revealed) return;
       shadowTimer = window.setTimeout(() => {
         shadowTimer = 0;
-        if (!isDisposed) renderer.shadowMap.needsUpdate = true;
+        if (!isDisposed && !isLowGpu) renderer.shadowMap.needsUpdate = true;
       }, 80);
     };
 
@@ -865,15 +892,14 @@ export default function ModernRoomStory({ locale }: Props) {
           backWallGroup.position.x = roomBox.max.x - 0.015;
         }
         scene.add(room);
-        renderer.shadowMap.needsUpdate = true;
-        setLoaded(true);
         scheduleDeskProps();
+        markModelDone();
       },
       undefined,
       () => {
         if (isDisposed) return;
-        setLoaded(true);
         scheduleDeskProps();
+        markModelDone();
       },
     );
 
@@ -1089,7 +1115,10 @@ export default function ModernRoomStory({ locale }: Props) {
         });
         scene.add(obj);
         scheduleShadowUpdate();
-      });
+        markModelDone();
+      },
+      undefined,
+      markModelDone);
     };
 
     const speakerGroup = new THREE.Group();
@@ -1165,7 +1194,10 @@ export default function ModernRoomStory({ locale }: Props) {
         });
         speakerGroup.add(spk);
         scheduleShadowUpdate();
-      });
+        markModelDone();
+      },
+      undefined,
+      markModelDone);
 
       gltfLoader.load('/models/room/rack_plant.glb', (gltf) => {
         if (isDisposed) return;
@@ -1192,7 +1224,10 @@ export default function ModernRoomStory({ locale }: Props) {
         });
         homelabRack.group.add(plant);
         scheduleShadowUpdate();
-      });
+        markModelDone();
+      },
+      undefined,
+      markModelDone);
 
       gltfLoader.load('/models/room/corner_palm.glb', (gltf) => {
         if (isDisposed) return;
@@ -1222,7 +1257,10 @@ export default function ModernRoomStory({ locale }: Props) {
         });
         scene.add(palm);
         scheduleShadowUpdate();
-      });
+        markModelDone();
+      },
+      undefined,
+      markModelDone);
     };
     if (deskPropsRequested) {
       scheduleDeskProps();
@@ -1877,7 +1915,6 @@ export default function ModernRoomStory({ locale }: Props) {
     const currentLampColor = new THREE.Color();
     let introElapsed = 0;
     let lampColorTime = 0;
-    const INTRO_DURATION = 1.45;
     let ceilingMix = ceilingLightOnRef.current ? 1 : 0;
     let floorLampMix = floorLampOnRef.current ? 1 : 0;
     let curtainRollMix = curtainRolledRef.current ? 1 : 0;
@@ -2014,22 +2051,12 @@ export default function ModernRoomStory({ locale }: Props) {
 
       const mobileNow = window.innerWidth < 768;
       const state = sampleStoryCamera(currentProgress, mobileNow);
-
-      if (introElapsed < INTRO_DURATION && currentProgress < 0.02) {
-        const entrance = sampleEntranceCamera(introElapsed / INTRO_DURATION, mobileNow);
-        camera.position.set(entrance.x, entrance.y, entrance.z);
-        if (Math.abs(camera.fov - entrance.fov) > 0.05) {
-          camera.fov = entrance.fov;
-          camera.updateProjectionMatrix();
-        }
-      } else {
-        const targetFov = mobileNow ? 64 : 46;
-        if (Math.abs(camera.fov - targetFov) > 0.05) {
-          camera.fov = targetFov;
-          camera.updateProjectionMatrix();
-        }
-        camera.position.set(state.pos.x, state.pos.y, state.pos.z);
+      const targetFov = mobileNow ? 64 : 46;
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
       }
+      camera.position.set(state.pos.x, state.pos.y, state.pos.z);
 
       const lookDamp = 1 - Math.exp(-12 * dt);
       smoothYaw += (targetYaw - smoothYaw) * lookDamp;
@@ -2079,6 +2106,7 @@ export default function ModernRoomStory({ locale }: Props) {
 
     return () => {
       isDisposed = true;
+      window.clearTimeout(revealTimeout);
       if (shadowTimer) window.clearTimeout(shadowTimer);
       window.cancelAnimationFrame(raf);
       host.removeEventListener('dragstart', onDragStart);
@@ -2325,11 +2353,17 @@ export default function ModernRoomStory({ locale }: Props) {
           </div>
         )}
 
-        {!loaded && (
-          <div className="pointer-events-none fixed right-4 top-20 z-30 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 font-[var(--font-mono)] text-xs font-semibold text-[var(--text-secondary)] shadow-[var(--shadow-xs)] backdrop-blur-md md:right-8">
+        <div
+          className={`pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-center bg-[#faf7f2] transition-opacity duration-300 ${
+            loaded ? 'opacity-0' : 'opacity-100'
+          }`}
+          aria-hidden={loaded}
+        >
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#e6dcc8] border-t-[#ea580c]" />
+          <p className="mt-3 font-[var(--font-mono)] text-xs font-semibold tracking-wider text-[#57534e]">
             {t(locale, 'pc_world.story.loading')}
-          </div>
-        )}
+          </p>
+        </div>
 
         {albumHovered && !chroniclesOpen && !remoteOpen && (
           <div className="pointer-events-none fixed bottom-14 left-1/2 z-30 -translate-x-1/2 rounded-full border border-[#fed7aa] bg-[#FFFDF9] px-4 py-1.5 font-[var(--font-heading)] text-xs font-bold text-[#ea580c] shadow-[0_8px_24px_rgba(15,23,42,0.18)]">
