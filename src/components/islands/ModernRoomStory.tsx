@@ -558,14 +558,22 @@ export default function ModernRoomStory({ locale }: Props) {
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     const isMobile = window.innerWidth < 768;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const glCtx = renderer.getContext();
+    const debugExt = glCtx.getExtension('WEBGL_debug_renderer_info');
+    const glRendererName = debugExt
+      ? String(glCtx.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || '')
+      : '';
+    const isLowGpu =
+      /swiftshader|llvmpipe|software|microsoft basic render/i.test(glRendererName) ||
+      (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4);
+    renderer.setPixelRatio(isLowGpu ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(host.clientWidth, Math.max(host.clientHeight, 1));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !isLowGpu;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = !isLowGpu;
     host.appendChild(renderer.domElement);
 
     const cssRenderer = new CSS3DRenderer();
@@ -609,11 +617,15 @@ export default function ModernRoomStory({ locale }: Props) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf1f5f9);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envTarget = pmrem.fromScene(roomEnv, 0.04);
-    scene.environment = envTarget.texture;
-    roomEnv.dispose();
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let envTarget: THREE.WebGLRenderTarget | null = null;
+    if (!isLowGpu) {
+      pmrem = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      envTarget = pmrem.fromScene(roomEnv, 0.04);
+      scene.environment = envTarget.texture;
+      roomEnv.dispose();
+    }
 
     const startState = sampleStoryCamera(0, isMobile);
     const camera = new THREE.PerspectiveCamera(
@@ -2088,8 +2100,8 @@ export default function ModernRoomStory({ locale }: Props) {
       speakerAudioRef.current = null;
       dracoLoader.dispose();
       disposables.forEach((d) => d.dispose());
-      envTarget.dispose();
-      pmrem.dispose();
+      envTarget?.dispose();
+      pmrem?.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       renderer.dispose();
