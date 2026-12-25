@@ -90,5 +90,10 @@ const siteOrigin = Astro.site?.origin ?? 'https://bct0902.top';
     </main>
 
     {!hideChrome && <Footer locale={locale} />}
+
+    <script>
+      import { inject } from '@vercel/analytics';
+      inject();
+    </script>
   </body>
 </html>
