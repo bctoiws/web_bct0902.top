@@ -12,7 +12,7 @@
       ]
     },
     {
-      "source": "/(models|draco|thumbnails)/(.*)",
+      "source": "/(models|draco|thumbnails|textures)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

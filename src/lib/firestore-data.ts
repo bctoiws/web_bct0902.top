@@ -1,7 +1,10 @@
-import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
-import { db } from '../firebase';
 import type { Locale } from '../i18n/config';
 import { pickLocalizedField } from '../i18n/utils';
+
+async function loadFirestoreSdk() {
+  const [fs, fb] = await Promise.all([import('firebase/firestore'), import('../firebase')]);
+  return { ...fs, db: fb.db };
+}
 
 export const FIRESTORE_TIMEOUT_MS = 12_000;
 
@@ -77,6 +80,7 @@ export function resolveBilingualText(
 }
 
 export async function fetchBlogPosts(): Promise<BlogPostRecord[]> {
+  const { collection, getDocs, orderBy, query, where, db } = await loadFirestoreSdk();
   try {
     const q = query(
       collection(db, 'blog_posts'),
@@ -100,6 +104,7 @@ export async function fetchBlogPosts(): Promise<BlogPostRecord[]> {
 
 export async function fetchBlogPostById(id: string): Promise<BlogPostRecord | null> {
   if (!id) return null;
+  const { doc, getDoc, db } = await loadFirestoreSdk();
   const snap = await withTimeout(getDoc(doc(db, 'blog_posts', id)));
   if (!snap.exists()) return null;
   return { id: snap.id, ...(snap.data() as Omit<BlogPostRecord, 'id'>) };
@@ -180,6 +185,7 @@ export async function fetchSiteConfig(): Promise<Record<string, unknown> | null>
     return await fetchDocViaRest('site_config', 'main_config');
   } catch {
     try {
+      const { doc, getDoc, db } = await loadFirestoreSdk();
       const snap = await withTimeout(getDoc(doc(db, 'site_config', 'main_config')), 5000);
       return snap.exists() ? (snap.data() as Record<string, unknown>) : null;
     } catch {
@@ -203,6 +209,7 @@ export async function fetchChroniclesImages(): Promise<string[]> {
     return [];
   } catch {
     try {
+      const { collection, doc, getDoc, getDocs, orderBy, query, db } = await loadFirestoreSdk();
       const [memoriesColSnap, memoriesDocSnap] = await withTimeout(
         Promise.all([
           getDocs(query(collection(db, 'memories'), orderBy('order', 'asc'))),
@@ -298,6 +305,7 @@ export async function fetchShowcaseProjects(): Promise<ProjectRecord[]> {
     return await fetchProjectsViaRest();
   } catch {
     try {
+      const { collection, getDocs, db } = await loadFirestoreSdk();
       const snap = await withTimeout(getDocs(collection(db, 'projects')), 5000);
       const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ProjectRecord, 'id'>) }));
       items.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
@@ -310,6 +318,7 @@ export async function fetchShowcaseProjects(): Promise<ProjectRecord[]> {
 
 export async function fetchProjectById(id: string): Promise<ProjectRecord | null> {
   if (!id) return null;
+  const { doc, getDoc, db } = await loadFirestoreSdk();
   const snap = await withTimeout(getDoc(doc(db, 'projects', id)));
   if (!snap.exists()) return null;
   return { id: snap.id, ...(snap.data() as Omit<ProjectRecord, 'id'>) };

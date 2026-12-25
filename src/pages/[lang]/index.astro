@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BsodIntro from '../../components/home/BsodIntro.astro';
 import ModernRoomStory from '../../components/islands/ModernRoomStory';
 import { SUPPORTED_LOCALES, resolveLocale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
@@ -19,6 +18,5 @@ const locale = resolveLocale(Astro.params.lang);
   hideChrome={true}
   preloadRoom={true}
 >
-  <BsodIntro locale={locale} />
   <ModernRoomStory client:only="react" locale={locale} />
 </BaseLayout>

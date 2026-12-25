@@ -3,186 +3,31 @@ import type { Locale } from '../../i18n/config';
 import { getDefaultTechStack, type TechStackConfig } from '../site-config';
 
 export interface BrickWallMaps {
-  albedoTex: THREE.CanvasTexture;
-  normalTex: THREE.CanvasTexture;
-  roughnessTex: THREE.CanvasTexture;
+  albedoTex: THREE.Texture;
+  normalTex: THREE.Texture;
+  roughnessTex: THREE.Texture;
 }
 
 const logoImageCache = new Map<string, HTMLImageElement>();
 
-function hash2D(x: number, y: number): number {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-  return n - Math.floor(n);
-}
-
 export function createBrickWallMaps(maxAnisotropy = 4): BrickWallMaps {
-  const W = 1024;
-  const H = 512;
+  const loader = new THREE.TextureLoader();
 
-  const albedoCanvas = document.createElement('canvas');
-  albedoCanvas.width = W;
-  albedoCanvas.height = H;
-  const actx = albedoCanvas.getContext('2d');
+  const configure = (url: string, isColor: boolean): THREE.Texture => {
+    const tex = loader.load(url);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2.2, 2.0);
+    if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAnisotropy;
+    return tex;
+  };
 
-  const normalCanvas = document.createElement('canvas');
-  normalCanvas.width = W;
-  normalCanvas.height = H;
-  const nctx = normalCanvas.getContext('2d');
-
-  const roughCanvas = document.createElement('canvas');
-  roughCanvas.width = W;
-  roughCanvas.height = H;
-  const rctx = roughCanvas.getContext('2d');
-
-  const heightBuf = new Float32Array(W * H);
-
-  if (actx && nctx && rctx) {
-    const albedoImg = actx.createImageData(W, H);
-    const roughImg = rctx.createImageData(W, H);
-    const ad = albedoImg.data;
-    const rd = roughImg.data;
-
-    const rows = 16;
-    const cols = 10;
-    const rowH = H / rows;
-    const colW = W / cols;
-    const mortarHalf = 2.6;
-    const bevelW = 3.8;
-
-    const palette: Array<[number, number, number]> = [
-      [132, 58, 48],
-      [118, 50, 42],
-      [140, 64, 52],
-      [108, 46, 39],
-      [126, 55, 45],
-      [136, 61, 50],
-    ];
-
-    for (let y = 0; y < H; y++) {
-      const rIdx = Math.floor(y / rowH);
-      const localY = y - rIdx * rowH;
-      const offsetX = rIdx % 2 === 0 ? 0 : colW * 0.5;
-
-      for (let x = 0; x < W; x++) {
-        const shiftedX = (x + offsetX) % W;
-        const cIdx = Math.floor(shiftedX / colW);
-        const localX = shiftedX - cIdx * colW;
-
-        const distY = Math.min(localY, rowH - localY);
-        const distX = Math.min(localX, colW - localX);
-        const edgeDist = Math.min(distX, distY);
-
-        const fineNoise = hash2D(x * 0.85, y * 0.85);
-        const coarseNoise = hash2D(Math.floor(x / 4), Math.floor(y / 4));
-        const streak = hash2D(Math.floor(x / 12), y);
-
-        const idx = (y * W + x) * 4;
-        const hIdx = y * W + x;
-
-        if (edgeDist < mortarHalf) {
-          const grit = (fineNoise - 0.5) * 12 + (coarseNoise - 0.5) * 8;
-          ad[idx] = Math.max(0, Math.min(255, 64 + grit));
-          ad[idx + 1] = Math.max(0, Math.min(255, 38 + grit * 0.8));
-          ad[idx + 2] = Math.max(0, Math.min(255, 33 + grit * 0.7));
-          ad[idx + 3] = 255;
-
-          const rough = Math.max(210, Math.min(255, 240 + (fineNoise - 0.5) * 16));
-          rd[idx] = rough;
-          rd[idx + 1] = rough;
-          rd[idx + 2] = rough;
-          rd[idx + 3] = 255;
-
-          heightBuf[hIdx] = 0.14 + fineNoise * 0.08;
-        } else {
-          const brickSeed = hash2D(cIdx + rIdx * 31, rIdx * 17);
-          const pal = palette[Math.floor(brickSeed * palette.length) % palette.length];
-          const shade = 0.9 + brickSeed * 0.18;
-          const clayGrain = (fineNoise - 0.5) * 14 + (coarseNoise - 0.5) * 10 + (streak - 0.5) * 8;
-          const bevelT = Math.min(1, (edgeDist - mortarHalf) / bevelW);
-          const seamAO = 0.84 + 0.16 * bevelT;
-
-          ad[idx] = Math.max(0, Math.min(255, pal[0] * shade * seamAO + clayGrain));
-          ad[idx + 1] = Math.max(0, Math.min(255, pal[1] * shade * seamAO + clayGrain * 0.65));
-          ad[idx + 2] = Math.max(0, Math.min(255, pal[2] * shade * seamAO + clayGrain * 0.55));
-          ad[idx + 3] = 255;
-
-          const rough = Math.max(175, Math.min(242, 210 + (fineNoise - 0.5) * 24));
-          rd[idx] = rough;
-          rd[idx + 1] = rough;
-          rd[idx + 2] = rough;
-          rd[idx + 3] = 255;
-
-          heightBuf[hIdx] = 0.22 + 0.64 * bevelT + (fineNoise - 0.5) * 0.09 + (coarseNoise - 0.5) * 0.06;
-        }
-      }
-    }
-
-    actx.putImageData(albedoImg, 0, 0);
-    rctx.putImageData(roughImg, 0, 0);
-
-    const normalImg = nctx.createImageData(W, H);
-    const nd = normalImg.data;
-    const strength = 2.6;
-    const sampleH = (sx: number, sy: number) => {
-      const wx = ((sx % W) + W) % W;
-      const wy = ((sy % H) + H) % H;
-      return heightBuf[wy * W + wx];
-    };
-
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const tl = sampleH(x - 1, y - 1);
-        const t = sampleH(x, y - 1);
-        const tr = sampleH(x + 1, y - 1);
-        const l = sampleH(x - 1, y);
-        const r = sampleH(x + 1, y);
-        const bl = sampleH(x - 1, y + 1);
-        const b = sampleH(x, y + 1);
-        const br = sampleH(x + 1, y + 1);
-
-        const dX = tr + 2 * r + br - (tl + 2 * l + bl);
-        const dY = bl + 2 * b + br - (tl + 2 * t + tr);
-        let nx = -dX * strength;
-        let ny = -dY * strength;
-        let nz = 1.0;
-        const len = Math.hypot(nx, ny, nz) || 1;
-        nx /= len;
-        ny /= len;
-        nz /= len;
-
-        const idx = (y * W + x) * 4;
-        nd[idx] = Math.round((nx * 0.5 + 0.5) * 255);
-        nd[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-        nd[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
-        nd[idx + 3] = 255;
-      }
-    }
-    nctx.putImageData(normalImg, 0, 0);
-  }
-
-  const albedoTex = new THREE.CanvasTexture(albedoCanvas);
-  albedoTex.wrapS = THREE.RepeatWrapping;
-  albedoTex.wrapT = THREE.RepeatWrapping;
-  albedoTex.repeat.set(2.2, 2.0);
-  albedoTex.colorSpace = THREE.SRGBColorSpace;
-  albedoTex.anisotropy = maxAnisotropy;
-  albedoTex.needsUpdate = true;
-
-  const normalTex = new THREE.CanvasTexture(normalCanvas);
-  normalTex.wrapS = THREE.RepeatWrapping;
-  normalTex.wrapT = THREE.RepeatWrapping;
-  normalTex.repeat.set(2.2, 2.0);
-  normalTex.anisotropy = maxAnisotropy;
-  normalTex.needsUpdate = true;
-
-  const roughnessTex = new THREE.CanvasTexture(roughCanvas);
-  roughnessTex.wrapS = THREE.RepeatWrapping;
-  roughnessTex.wrapT = THREE.RepeatWrapping;
-  roughnessTex.repeat.set(2.2, 2.0);
-  roughnessTex.anisotropy = maxAnisotropy;
-  roughnessTex.needsUpdate = true;
-
-  return { albedoTex, normalTex, roughnessTex };
+  return {
+    albedoTex: configure('/textures/brick_albedo.webp', true),
+    normalTex: configure('/textures/brick_normal.webp', false),
+    roughnessTex: configure('/textures/brick_roughness.webp', false),
+  };
 }
 
 export function createTechStackWallTexture(
